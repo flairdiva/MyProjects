@@ -1334,16 +1334,21 @@
             border: 1px solid #f5c2c7;
         }
 
-        /* --- USER WARNING INTERSTITIAL (REPLACES PROJECT PORTAL HOME) --- */
+        /* --- USER WARNING INTERSTITIAL (BLOCKS TABS UNTIL ACKNOWLEDGED) --- */
+        body.warning-locked .tab-btn:not([data-tab="portal"]) {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
         #user-warning-screen {
             display: none;
             width: 100%;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(8px);
-            border: 2px solid #ff9f1c;
+            border: 1px solid #ffd8a8;
             border-radius: 20px;
             padding: 28px;
-            box-shadow: 0 14px 32px rgba(255, 159, 28, 0.16);
+            box-shadow: 0 15px 35px rgba(255, 133, 162, 0.1);
             flex-direction: column;
             gap: 16px;
         }
@@ -1352,16 +1357,32 @@
             display: flex;
         }
 
+        .warning-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         #user-warning-screen h2 {
-            color: #d97706;
+            color: #e67700;
             font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .warning-lock-note {
+            font-size: 0.82rem;
+            color: var(--sub-text);
+            font-weight: 600;
         }
 
         .warning-message-box {
-            background: #fffbeb;
+            background: rgba(255, 248, 235, 0.85);
+            border: 1px solid #ffe8cc;
             border-left: 4px solid #ff9f1c;
-            border-radius: 0 12px 12px 0;
-            padding: 16px 18px;
+            border-radius: 12px;
+            padding: 14px 18px;
             color: var(--text-main);
             line-height: 1.55;
             white-space: pre-wrap;
@@ -1395,26 +1416,35 @@
             font-weight: bold;
             font-size: 0.9rem;
             cursor: pointer;
-            transition: opacity 0.2s;
+            transition: opacity 0.2s, transform 0.15s ease;
+        }
+
+        .warning-dismiss-btn:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
         .warning-dismiss-btn:disabled {
-            background: #d1c4c8;
+            background: #e9d8dd;
+            color: #ffffff;
             cursor: not-allowed;
-            opacity: 0.75;
+            opacity: 0.85;
         }
 
-        /* --- DARK RED BAN SCREEN --- */
+        /* --- COHESIVE SOFT-RED BAN OVERLAY (MATCHES HUB AESTHETIC) --- */
         #ban-overlay {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at top, #4a0b12 0%, #1c0306 100%);
+            background:
+                radial-gradient(circle at top center, rgba(255, 107, 129, 0.22), transparent 55%),
+                linear-gradient(180deg, rgba(255, 244, 246, 0.94) 0%, rgba(255, 232, 236, 0.96) 100%);
+            backdrop-filter: blur(10px);
             display: none;
             align-items: center;
             justify-content: center;
             padding: 24px;
             z-index: 3200;
-            color: #ffe5e8;
+            color: var(--text-main);
         }
 
         #ban-overlay.active {
@@ -1423,57 +1453,80 @@
 
         .ban-card {
             width: 100%;
-            max-width: 460px;
-            background: rgba(42, 6, 10, 0.92);
-            border: 1px solid rgba(255, 92, 108, 0.45);
-            border-radius: 22px;
-            padding: 30px 26px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #f5b8c2;
+            border-top: 4px solid #e03131;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 18px 40px rgba(224, 49, 49, 0.14);
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            text-align: center;
+            gap: 14px;
+        }
+
+        .ban-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #e03131;
         }
 
         .ban-card h2 {
-            color: #ff6b7a;
-            font-size: 1.55rem;
+            color: #c92a2a;
+            font-size: 1.5rem;
+            margin: 0;
         }
 
         .ban-card p {
-            color: #ffd6da;
-            font-size: 0.92rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
             line-height: 1.5;
+            margin: 0;
+        }
+
+        .ban-reason-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #c92a2a;
         }
 
         .ban-reason-box {
-            background: rgba(18, 2, 4, 0.75);
-            border: 1px solid rgba(255, 92, 108, 0.3);
+            background: rgba(255, 235, 238, 0.65);
+            border: 1px solid #ffc9d2;
+            border-left: 4px solid #e03131;
             border-radius: 12px;
-            padding: 14px;
-            color: #fff0f2;
-            font-size: 0.9rem;
-            line-height: 1.5;
+            padding: 14px 16px;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            line-height: 1.55;
             white-space: pre-wrap;
-            text-align: left;
+        }
+
+        .ban-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
         }
 
         .ban-logout-btn {
-            align-self: center;
-            margin-top: 6px;
-            background: #b91c1c;
+            background: #e03131;
             color: #ffffff;
-            border: 1px solid #f87171;
-            padding: 10px 24px;
+            border: none;
+            padding: 10px 22px;
             border-radius: 20px;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: opacity 0.2s, transform 0.15s ease;
         }
 
         .ban-logout-btn:hover {
-            background: #dc2626;
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
 .btn-danger {
@@ -1552,7 +1605,10 @@
                         <!-- TAB 1: PROJECTS PORTAL -->
             <div class="tab-content active" id="tab-portal">
                 <div id="user-warning-screen">
-                    <h2>youre user is flagged</h2>
+                    <div class="warning-header">
+                        <h2>youre user is flagged</h2>
+                        <span class="warning-lock-note">Other tabs are locked until dismissed</span>
+                    </div>
                     <div class="warning-message-box" id="user-warning-message"></div>
                     <label class="warning-ack-label">
                         <input type="checkbox" id="warning-understood-checkbox" onchange="updateWarningDismissState()">
@@ -1995,6 +2051,10 @@
         // --- TAB SWITCHING ---
         function switchTab(tabName) {
             if (isProfileMode) tabName = 'calendar';
+            if (currentUserWarning && currentUserWarning.active && tabName !== 'portal') {
+                showLoginToast('Please read and dismiss your warning first', 'negative');
+                tabName = 'portal';
+            }
             const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
             if (tabName === 'management' && !isAdmin) return;
@@ -3342,12 +3402,18 @@
             if (!warnScreen || !warnMsg || !checkbox || !dismissBtn || !grid) return;
 
             if (warningInfo && warningInfo.active) {
+                document.body.classList.add('warning-locked');
                 warnMsg.innerText = warningInfo.message;
                 checkbox.checked = false;
                 dismissBtn.disabled = true;
                 warnScreen.classList.add('active');
                 grid.style.display = 'none';
+                const activeTabBtn = document.querySelector('.tab-btn.active');
+                if (activeTabBtn && activeTabBtn.dataset.tab !== 'portal' && !isProfileMode) {
+                    switchTab('portal');
+                }
             } else {
+                document.body.classList.remove('warning-locked');
                 warnScreen.classList.remove('active');
                 grid.style.display = '';
             }
@@ -3717,10 +3783,14 @@
     <!-- BAN SCREEN OVERLAY -->
     <div id="ban-overlay">
         <div class="ban-card">
+            <div class="ban-eyebrow">Moderation Notice</div>
             <h2>Account Suspended</h2>
-            <p>Your account (<b id="ban-username-label"></b>) currently has a ban active.</p>
+            <p>Your account (<b id="ban-username-label"></b>) currently has an active suspension.</p>
+            <div class="ban-reason-label">Reason</div>
             <div class="ban-reason-box" id="ban-reason-text"></div>
-            <button type="button" class="ban-logout-btn" onclick="handleLogout()">Logout</button>
+            <div class="ban-actions">
+                <button type="button" class="ban-logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
         </div>
     </div>
 
