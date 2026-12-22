@@ -981,6 +981,191 @@
             cursor: default !important;
         }
 
+        .event-block.community-event-block {
+            background: #7546a8 !important;
+            border: 1px solid rgba(255,255,255,0.8);
+            z-index: 4 !important;
+        }
+
+        .community-create-hint {
+            display: none;
+            margin: 0 0 8px;
+            color: var(--accent-pink);
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .community-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 12px;
+        }
+
+        .community-form-grid .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .community-schedule-row {
+            display: grid;
+            grid-template-columns: minmax(130px, 1fr) minmax(190px, 1.2fr) minmax(130px, 0.8fr) minmax(190px, 1.2fr) auto;
+            align-items: end;
+            gap: 8px;
+            margin-bottom: 9px;
+            padding: 10px;
+            border: 1px solid #f5dce4;
+            border-radius: 10px;
+            background: #fff9fb;
+        }
+
+        .community-schedule-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .community-schedule-field span {
+            color: var(--sub-text);
+            font-size: 0.68rem;
+            font-weight: bold;
+        }
+
+        .community-schedule-row input,
+        .community-schedule-row select {
+            width: 100%;
+            min-width: 0;
+            padding: 8px;
+            border: 1px solid var(--light-pink);
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .community-schedule-note {
+            margin: -4px 0 10px;
+            color: var(--sub-text);
+            font-size: 0.75rem;
+        }
+
+        .community-timeline {
+            position: relative;
+            margin: 18px 0;
+            padding: 2px 0 2px 24px;
+        }
+
+        .community-timeline::before,
+        .community-timeline-progress {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 4px;
+            bottom: 4px;
+            width: 4px;
+            border-radius: 4px;
+        }
+
+        .community-timeline::before { background: #eadff3; }
+        .community-timeline-progress {
+            bottom: auto;
+            height: 0;
+            max-height: calc(100% - 8px);
+            background: #7546a8;
+            transition: height 0.4s ease;
+        }
+
+        .community-timeline-item {
+            position: relative;
+            margin: 0 0 18px;
+            padding: 0 0 0 8px;
+        }
+
+        .community-timeline-item:last-child { margin-bottom: 0; }
+
+        .community-timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -21px;
+            top: 3px;
+            width: 10px;
+            height: 10px;
+            border: 2px solid #7546a8;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .community-timeline-item.status-started::before,
+        .community-timeline-item.status-finished::before { background: #7546a8; }
+
+        .community-timeline-item.status-canceled::before { border-color: #888; background: #ddd; }
+        .community-timeline-item.status-delayed::before { border-color: #e69500; }
+
+        .community-timeline-time {
+            color: var(--accent-pink);
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .community-timeline-title {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .community-timeline-status { color: var(--sub-text); font-size: 0.75rem; }
+
+        .community-banner {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            background: #f6f1f8;
+        }
+
+        .community-banner-error {
+            margin: 0 0 12px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f6f1f8;
+            color: var(--sub-text);
+            overflow-wrap: anywhere;
+        }
+
+        .community-details-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: var(--text-main);
+        }
+
+        .community-details-links a { display: block; margin: 4px 0; }
+        .community-eui-row { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+        .community-eui-row input { flex: 1; min-width: 0; }
+
+        body.is-eui-view {
+            min-height: 100vh;
+            padding: 16px;
+            background: #f7f2f8;
+        }
+
+        #euiEventPage {
+            width: 100%;
+            max-width: 760px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            margin: auto;
+        }
+
+        @media (max-width: 900px) {
+            .community-schedule-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .community-form-grid { grid-template-columns: 1fr; }
+            .community-form-grid .form-group.full-width { grid-column: auto; }
+            .community-schedule-row { grid-template-columns: 1fr; }
+            .community-eui-row { align-items: stretch; flex-direction: column; }
+        }
+
         .overflow-block {
             background-color: #4a4a4a !important;
             color: #ffffff;
@@ -1061,6 +1246,20 @@
             width: 90%;
             max-width: 380px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-box.community-modal-box {
+            width: 96%;
+            max-width: 1050px;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-box.community-detail-box {
+            width: 94%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         .modal-box h3 {
@@ -1671,6 +1870,128 @@
             font-size: 0.75rem;
             font-weight: bold;
         }
+
+        /* --- ADMIN USER CALENDAR POPUP MODAL --- */
+        #mgmtUserCalendarModal {
+            z-index: 2550;
+        }
+
+        .mgmt-cal-modal-box {
+            max-width: 960px;
+            width: 94%;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .mgmt-cal-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .mgmt-cal-modal-header h3 {
+            margin: 0;
+        }
+
+        .mgmt-cal-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .mgmt-cal-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mgmt-cal-week-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--accent-pink);
+        }
+
+        .mgmt-cal-grid-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--light-pink);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .mgmt-cal-grid {
+            display: grid;
+            grid-template-columns: 52px repeat(7, minmax(115px, 1fr));
+            grid-template-rows: 28px 540px;
+            min-width: 820px;
+            position: relative;
+            user-select: none;
+        }
+
+        .mgmt-cal-day-col {
+            display: grid;
+            grid-template-rows: repeat(24, 1fr);
+            position: relative;
+            border-right: 1px solid #fceef1;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .mgmt-cal-day-col:last-child {
+            border-right: none;
+        }
+
+        .mgmt-cal-hint {
+            font-size: 0.78rem;
+            color: var(--sub-text);
+            margin-top: 8px;
+        }
+
+        .mgmt-event-list {
+            margin-top: 14px;
+            border-top: 1px dashed var(--light-pink);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mgmt-event-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(255, 228, 233, 0.25);
+            border: 1px solid var(--light-pink);
+            font-size: 0.82rem;
+            flex-wrap: wrap;
+        }
+
+        .mgmt-event-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mgmt-event-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex: 0 0 auto;
+        }
+
+        .mgmt-event-actions {
+            display: flex;
+            gap: 6px;
+        }
     </style>
 </head>
 <body>
@@ -1832,6 +2153,7 @@
                     </div>
                 </div>
 
+                <p class="community-create-hint" id="communityCreateHint">Admin: click or drag across FREE hours to create a community event. Availability follows the selected user filters.</p>
                 <div class="calendar-container" id="calendarContainer">
                     <div class="time-header"></div>
                     <div class="day-header" id="dh-0">Mon</div>
@@ -1884,7 +2206,10 @@
                 </div>
 
                 <div class="admin-box">
-                    <h3>Existing Accounts</h3>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <h3 style="margin-bottom:0;">Existing Accounts</h3>
+                        <button type="button" class="btn" style="padding:6px 14px; font-size:0.8rem;" onclick="openMgmtCalendarPopup()">📅 Open Calendar Popup</button>
+                    </div>
                     <div style="overflow-x: auto;">
                         <table class="user-table">
                             <thead>
@@ -1904,6 +2229,32 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ADMIN USER CALENDAR POPUP MODAL -->
+    <div class="modal-overlay" id="mgmtUserCalendarModal" onclick="if(event.target===this)closeMgmtCalendarPopup()">
+        <div class="modal-box mgmt-cal-modal-box">
+            <div class="mgmt-cal-modal-header">
+                <h3>User Calendar Inspector</h3>
+                <button type="button" class="btn-cancel" onclick="closeMgmtCalendarPopup()">Close</button>
+            </div>
+            <div class="mgmt-cal-toolbar">
+                <div class="mgmt-cal-controls">
+                    <label for="mgmtCalUserSelect" style="font-size:0.82rem; font-weight:bold; color:var(--accent-pink);">Target User:</label>
+                    <select id="mgmtCalUserSelect" onchange="setMgmtCalendarTargetUser(this.value)"></select>
+                    <button type="button" class="btn" style="padding:5px 12px; font-size:0.78rem;" onclick="openMgmtNewBlockModal()">+ Add Block</button>
+                </div>
+                <div class="mgmt-cal-controls">
+                    <button type="button" class="btn" style="padding:5px 10px; font-size:0.78rem;" onclick="shiftMgmtCalendarWeek(-7)">◄ Prev</button>
+                    <span class="mgmt-cal-week-label" id="mgmtCalWeekLabel"></span>
+                    <button type="button" class="btn" style="padding:5px 10px; font-size:0.78rem;" onclick="shiftMgmtCalendarWeek(7)">Next ►</button>
+                </div>
+            </div>
+            <div class="mgmt-cal-grid-wrap">
+                <div class="mgmt-cal-grid" id="mgmtCalGrid"></div>
+            </div>
+            <p class="mgmt-cal-hint">Click or drag across hours to add a block for the selected user, or click any block on the grid to edit/delete.</p>
         </div>
     </div>
 
@@ -1963,6 +2314,83 @@
             </div>
         </div>
     </div>
+
+    <div class="modal-overlay" id="communityEventEditor" onclick="if(event.target===this)closeCommunityEditor()">
+        <div class="modal-box community-modal-box">
+            <h3 id="communityEditorTitle">Create Community Event</h3>
+            <input type="hidden" id="communityEventId">
+            <div class="community-form-grid">
+                <div class="form-group">
+                    <label for="communityStart">Event starts (local time)</label>
+                    <input id="communityStart" type="datetime-local" required>
+                </div>
+                <div class="form-group">
+                    <label for="communityEnd">Event ends (local time)</label>
+                    <input id="communityEnd" type="datetime-local" required>
+                </div>
+            </div>
+            <div class="community-form-grid">
+                <div class="form-group">
+                    <label for="communityTitle">Title</label>
+                    <input id="communityTitle" type="text" maxlength="120" required>
+                </div>
+                <div class="form-group">
+                    <label for="communityHost">Host</label>
+                    <input id="communityHost" type="text" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="communityCohost">Co-host</label>
+                    <input id="communityCohost" type="text" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="communityBanner">Banner image URL</label>
+                    <input id="communityBanner" type="url" placeholder="https://...">
+                </div>
+                <div class="form-group full-width">
+                    <label for="communityDescription">Description</label>
+                    <textarea id="communityDescription" rows="3" maxlength="4000"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="communityLinks">Links (one URL per line)</label>
+                    <textarea id="communityLinks" rows="2" placeholder="https://..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="communityDestination">Destination</label>
+                    <input id="communityDestination" type="text" maxlength="250" placeholder="Server, game, or location">
+                </div>
+                <div class="form-group">
+                    <label for="communityMisc">Other details</label>
+                    <input id="communityMisc" type="text" maxlength="500">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Event schedule (times use your local timezone)</label>
+                <p class="community-schedule-note">Set each milestone’s local time and status. Add an estimated time only when a milestone is delayed.</p>
+                <div id="communityScheduleRows"></div>
+                <button type="button" class="btn" style="align-self:flex-start; padding:6px 12px;" onclick="addCommunityScheduleRow()">+ Add timestamp</button>
+            </div>
+            <div id="communityEuiEditorRow" class="community-eui-row" style="display:none;">
+                <input id="communityEuiLink" type="text" readonly aria-label="Event share link">
+                <button type="button" class="btn" onclick="copyCommunityEuiLink()">Copy link</button>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-danger" id="deleteCommunityEventBtn" style="display:none; margin-right:auto;" onclick="deleteCommunityEvent()">Delete Event</button>
+                <button type="button" class="btn-cancel" onclick="closeCommunityEditor()">Cancel</button>
+                <button type="button" class="btn" onclick="saveCommunityEvent()">Save Community Event</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="communityEventDetails" onclick="if(event.target===this)closeCommunityDetails()">
+        <div class="modal-box community-detail-box">
+            <div id="communityEventDetailsContent"></div>
+            <div class="modal-buttons" id="communityEventDetailsActions">
+                <button type="button" class="btn-cancel" onclick="closeCommunityDetails()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <main id="euiEventPage" style="display:none;" aria-live="polite"></main>
 
     <div class="modal-overlay" id="overflowModal">
         <div class="modal-box">
@@ -2047,6 +2475,8 @@
         let blogPostsData = {};
         let selectedBlogTag = 'all';
         let blogPresetsData = {};
+        let calCommunityEvents = [];
+        let communityTimelineTimer = null;
 
         // Calendar State
         let calIsEditMode = false;
@@ -2173,7 +2603,9 @@
             if (isProfileMode) tabName = 'calendar';
             const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
-            if (tabName === 'management' && !isAdmin) return;
+            if (tabName === 'management' && !isAdmin) {
+                tabName = 'portal';
+            }
 
             const viewport = document.getElementById('tab-content-viewport');
             if (viewport.dataset.animating === 'true') {
@@ -2229,6 +2661,30 @@
             }, 500);
         }
 
+        function activateEuiViewMode(eui) {
+            startCommunityTimelineRefresh();
+            document.body.classList.add('is-eui-view');
+            if (authOverlay) authOverlay.remove();
+            if (hubHeader) hubHeader.remove();
+            if (adminTabBar) adminTabBar.remove();
+            if (hubContainer) hubContainer.remove();
+            const page = document.getElementById('euiEventPage');
+            page.style.display = 'block';
+            page.innerText = 'Loading community event...';
+            database.ref(`communityEvents/${eui}`).on('value', snapshot => {
+                const eventData = snapshot.val();
+                if (!eventData) {
+                    page.innerText = 'This community event could not be found.';
+                    return;
+                }
+                page.innerHTML = '';
+                page.appendChild(buildCommunityEventDetails(eventData));
+            }, error => {
+                console.error('Community event load failed:', error);
+                page.innerText = 'Unable to load this community event. Please try again later.';
+            });
+        }
+
         function activateProfileEmbedMode(profileName, allowSelectionParam) {
             isProfileMode = true;
             profileTargetUser = (profileName || '').trim().toLowerCase();
@@ -2262,6 +2718,12 @@
         // --- AUTO-LOGIN INITIALIZATION ---
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
+
+            const euiParam = [...urlParams.entries()].find(([key]) => key.toLowerCase() === 'eui');
+            if (euiParam && euiParam[1]) {
+                activateEuiViewMode(euiParam[1]);
+                return;
+            }
 
             if (urlParams.has('profile')) {
                 activateProfileEmbedMode(urlParams.get('profile'), urlParams.get('allowselection'));
@@ -2333,6 +2795,21 @@
             }
         }
 
+        function resetTabsToPortal() {
+            const viewport = document.getElementById('tab-content-viewport');
+            if (viewport) {
+                viewport.style.height = '';
+                delete viewport.dataset.animating;
+            }
+            pendingTabName = null;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === 'portal');
+            });
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.className = 'tab-content' + (tab.id === 'tab-portal' ? ' active' : '');
+            });
+        }
+
         function handleLogout() {
             if (isProfileMode) return;
             showLoginToast(`Successfully logged out of account: <b>${currentUser}</b>`);
@@ -2350,6 +2827,7 @@
             hideBanScreen();
             hideWarningScreen();
             hideNoticeScreen();
+            resetTabsToPortal();
 
             document.getElementById('username').value = '';
             document.getElementById('pin').value = '';
@@ -2357,6 +2835,7 @@
             hubContainer.style.display = 'none';
             authOverlay.style.display = 'flex';
             adminTabBar.style.display = 'none';
+            document.getElementById('managementTabBtn').style.display = 'none';
             editBlogButton.style.display = 'none';
             calModeSegmented.style.display = 'none';
             document.getElementById('blog-editor-top-actions').classList.remove('visible');
@@ -2386,6 +2865,7 @@
                 return;
             }
             calInitialized = true;
+            startCommunityTimelineRefresh();
 
             const timeCol = document.getElementById("timeColumn");
             timeCol.innerHTML = "";
@@ -2484,6 +2964,23 @@
                     });
                 }
                 renderCalEvents();
+                if (isAdmin && !isProfileMode) {
+                    renderMgmtUserCalendar();
+                }
+            });
+
+            database.ref('communityEvents').on('value', snapshot => {
+                calCommunityEvents = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        calCommunityEvents.push({ eui: key, ...data[key] });
+                    });
+                }
+                renderCalEvents();
+            }, error => {
+                console.error('Community events load failed:', error);
+                if (!isProfileMode) showLoginToast('Unable to load community events.', 'negative');
             });
 
             updateHeaderDates();
@@ -2613,9 +3110,8 @@
 
             const filterableUsers = calUsersList.filter(u => {
                 const userInfo = calUsersDataMap[u] || {};
-                const isUserAdmin = userInfo.admin === true || userInfo.admin === "true";
                 const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
-                return isUserEditable && !isUserAdmin;
+                return isUserEditable;
             });
 
             filterableUsers.forEach(u => {
@@ -2635,16 +3131,18 @@
         function setAllUserFilters(state) {
             calUsersList.forEach(u => {
                 const userInfo = calUsersDataMap[u] || {};
-                const isUserAdmin = userInfo.admin === true || userInfo.admin === "true";
                 const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
-                if (isUserEditable && !isUserAdmin) calActiveUserFilters[u] = state;
+                if (isUserEditable) calActiveUserFilters[u] = state;
             });
             renderFilterUserList();
             renderCalEvents();
         }
 
         function handleCalMouseDown(day, hour) {
-            if (isProfileMode || !calIsEditMode || !userCanEdit) return;
+            if (isProfileMode) return;
+            const isCommunitySelection = isAdmin && !calIsEditMode;
+            if (!isCommunitySelection && (!calIsEditMode || !userCanEdit)) return;
+            if (isCommunitySelection && !isCommunityHourFree(day, hour)) return;
             calIsDragging = true;
             calDragDay = day;
             calDragStartHour = hour;
@@ -2654,6 +3152,13 @@
 
         function handleCalMouseEnter(day, hour) {
             if (isProfileMode || !calIsDragging || calDragDay !== day) return;
+            if (isAdmin && !calIsEditMode) {
+                const start = Math.min(calDragStartHour, hour);
+                const end = Math.max(calDragStartHour, hour);
+                for (let h = start; h <= end; h++) {
+                    if (!isCommunityHourFree(day, h)) return;
+                }
+            }
             calDragEndHour = hour;
             highlightCalCells();
         }
@@ -2664,7 +3169,11 @@
             const start = Math.min(calDragStartHour, calDragEndHour);
             const end = Math.max(calDragStartHour, calDragEndHour) + 1;
             clearCalHighlights();
-            openCalModalForNew(calDragDay, start, end);
+            if (isAdmin && !calIsEditMode) {
+                openCommunityEventEditorForNew(calDragDay, start, end);
+            } else {
+                openCalModalForNew(calDragDay, start, end);
+            }
         }
 
         function highlightCalCells() {
@@ -2682,6 +3191,45 @@
             document.querySelectorAll(".hour-cell.selecting").forEach(c => c.classList.remove("selecting"));
         }
 
+        function isCommunityHourFree(dayIndex, hour) {
+            const date = new Date(calCurrentMonday);
+            date.setDate(date.getDate() + dayIndex);
+            const dateString = formatDateString(date);
+            const slotStart = hour * 60;
+            const slotEnd = slotStart + 60;
+
+            const occupiedByUser = calEventsData.some(item => {
+                if (calActiveUserFilters[item.user] !== true || !doesCalendarEventOccurOnDate(item, date)) return false;
+                const localTimes = getLocalDisplayTimes(item);
+                if (localTimes.day !== dayIndex) return false;
+                return localTimes.start * 60 < slotEnd && localTimes.end * 60 > slotStart;
+            });
+            if (occupiedByUser) return false;
+
+            return !calCommunityEvents.some(item => {
+                const start = item.startUtcIso ? new Date(item.startUtcIso) : null;
+                const end = item.endUtcIso ? new Date(item.endUtcIso) : null;
+                if (!start || !end || formatDateString(start) !== dateString) return false;
+                const startMin = start.getHours() * 60 + start.getMinutes();
+                const endMin = formatDateString(end) !== dateString && end.getHours() === 0 && end.getMinutes() === 0
+                    ? 1440
+                    : end.getHours() * 60 + end.getMinutes();
+                return startMin < slotEnd && endMin > slotStart;
+            });
+        }
+
+        function doesCalendarEventOccurOnDate(item, date) {
+            const dateString = formatDateString(date);
+            const createdString = item.createdDate || dateString;
+            if (dateString < createdString || (item.untilDate && dateString > item.untilDate)) return false;
+            if (!item.repeat || item.repeat === 'none') return createdString === dateString;
+            const createdDate = new Date(`${createdString}T00:00:00`);
+            if (item.repeat === 'weekly') return getLocalDisplayTimes(item).day === (date.getDay() + 6) % 7;
+            if (item.repeat === 'monthly') return createdDate.getDate() === date.getDate();
+            if (item.repeat === 'annually') return createdDate.getDate() === date.getDate() && createdDate.getMonth() === date.getMonth();
+            return false;
+        }
+
         function openCalModalForNew(day, startHour, endHour) {
             if (isProfileMode || !currentUser || !userCanEdit) return;
             document.getElementById("modalTitle").innerText = "Add Block";
@@ -2697,13 +3245,450 @@
             document.getElementById("eventModal").classList.add("active");
         }
 
+        function toLocalDateTimeInput(date) {
+            const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+            return localDate.toISOString().slice(0, 16);
+        }
+
+        function dateFromLocalDateTimeInput(value) {
+            if (!value) return null;
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function openCommunityEventEditorForNew(day, startHour, endHour) {
+            if (!isAdmin || isProfileMode) return;
+            const startDate = new Date(calCurrentMonday);
+            startDate.setDate(startDate.getDate() + day);
+            startDate.setHours(startHour, 0, 0, 0);
+            const endDate = new Date(startDate);
+            endDate.setHours(endHour, 0, 0, 0);
+            document.getElementById('communityEditorTitle').innerText = 'Create Community Event';
+            document.getElementById('communityEventId').value = '';
+            document.getElementById('communityStart').value = toLocalDateTimeInput(startDate);
+            document.getElementById('communityEnd').value = toLocalDateTimeInput(endDate);
+            document.getElementById('communityTitle').value = '';
+            document.getElementById('communityHost').value = currentUser;
+            document.getElementById('communityCohost').value = '';
+            document.getElementById('communityBanner').value = '';
+            document.getElementById('communityDescription').value = '';
+            document.getElementById('communityLinks').value = '';
+            document.getElementById('communityDestination').value = '';
+            document.getElementById('communityMisc').value = '';
+            document.getElementById('communityScheduleRows').innerHTML = '';
+            addCommunityScheduleRow('Event starts', startDate);
+            addCommunityScheduleRow('Event ends', endDate);
+            document.getElementById('communityEuiEditorRow').style.display = 'none';
+            document.getElementById('deleteCommunityEventBtn').style.display = 'none';
+            document.getElementById('communityEventEditor').classList.add('active');
+        }
+
+        function addCommunityScheduleRow(title = '', at = new Date(), status = 'planned', estimatedAt = null) {
+            const row = document.createElement('div');
+            row.className = 'community-schedule-row';
+            row.innerHTML = `
+                <label class="community-schedule-field">
+                    <span>Milestone</span>
+                    <input type="text" class="community-schedule-title" maxlength="120" placeholder="e.g. Server opens" aria-label="Milestone title">
+                </label>
+                <label class="community-schedule-field">
+                    <span>Local date and time</span>
+                    <input type="datetime-local" class="community-schedule-at" aria-label="Milestone time">
+                </label>
+                <label class="community-schedule-field">
+                    <span>Status</span>
+                    <select class="community-schedule-status" aria-label="Milestone status">
+                        <option value="planned">Planned</option>
+                        <option value="delayed">Delayed</option>
+                        <option value="started">Started</option>
+                        <option value="finished">Finished</option>
+                        <option value="canceled">Canceled</option>
+                    </select>
+                </label>
+                <label class="community-schedule-field">
+                    <span>Estimated delay (optional)</span>
+                    <input type="datetime-local" class="community-schedule-delay" aria-label="Estimated delayed time (optional)">
+                </label>
+                <button type="button" class="btn-cancel" aria-label="Remove timestamp">Remove</button>`;
+            row.querySelector('.community-schedule-title').value = title;
+            row.querySelector('.community-schedule-at').value = toLocalDateTimeInput(at);
+            row.querySelector('.community-schedule-status').value = status;
+            row.querySelector('.community-schedule-delay').value = estimatedAt ? toLocalDateTimeInput(estimatedAt) : '';
+            row.querySelector('button').addEventListener('click', () => row.remove());
+            document.getElementById('communityScheduleRows').appendChild(row);
+        }
+
+        function openCommunityEventEditor(eventItem) {
+            if (!isAdmin || isProfileMode || !eventItem) return;
+            closeCommunityDetails();
+            document.getElementById('communityEditorTitle').innerText = 'Edit Community Event';
+            document.getElementById('communityEventId').value = eventItem.eui;
+            document.getElementById('communityStart').value = toLocalDateTimeInput(new Date(eventItem.startUtcIso));
+            document.getElementById('communityEnd').value = toLocalDateTimeInput(new Date(eventItem.endUtcIso));
+            document.getElementById('communityTitle').value = eventItem.title || '';
+            document.getElementById('communityHost').value = eventItem.host || '';
+            document.getElementById('communityCohost').value = eventItem.cohost || '';
+            document.getElementById('communityBanner').value = eventItem.bannerUrl || '';
+            document.getElementById('communityDescription').value = eventItem.description || '';
+            document.getElementById('communityLinks').value = (eventItem.links || []).join('\n');
+            document.getElementById('communityDestination').value = eventItem.destination || '';
+            document.getElementById('communityMisc').value = eventItem.misc || '';
+            document.getElementById('communityScheduleRows').innerHTML = '';
+            (eventItem.schedule || []).forEach(entry => {
+                addCommunityScheduleRow(entry.title, new Date(entry.atUtcIso), entry.status || 'planned',
+                    entry.estimatedAtUtcIso ? new Date(entry.estimatedAtUtcIso) : null);
+            });
+            if (!(eventItem.schedule || []).length) addCommunityScheduleRow();
+            const link = communityEuiUrl(eventItem.eui);
+            document.getElementById('communityEuiLink').value = link;
+            document.getElementById('communityEuiEditorRow').style.display = 'flex';
+            document.getElementById('deleteCommunityEventBtn').style.display = 'inline-block';
+            document.getElementById('communityEventEditor').classList.add('active');
+        }
+
+        function closeCommunityEditor() {
+            document.getElementById('communityEventEditor').classList.remove('active');
+        }
+
+        function deleteCommunityEvent() {
+            if (!isAdmin || isProfileMode) return;
+            const eventId = document.getElementById('communityEventId').value;
+            if (!eventId) return;
+            const title = document.getElementById('communityTitle').value.trim() || 'this community event';
+            if (!confirm(`Delete "${title}"? This will remove the event and its EUI link for everyone.`)) return;
+
+            database.ref(`communityEvents/${eventId}`).remove().then(() => {
+                closeCommunityEditor();
+                closeCommunityDetails();
+                showLoginToast('Community event deleted.');
+            }).catch(error => {
+                console.error('Community event deletion failed:', error);
+                showLoginToast('Unable to delete the community event.', 'negative');
+            });
+        }
+
+        function communityEuiUrl(eui) {
+            return `${window.location.origin}${window.location.pathname}?eui=${encodeURIComponent(eui)}`;
+        }
+
+        function startCommunityTimelineRefresh() {
+            if (communityTimelineTimer) return;
+            communityTimelineTimer = setInterval(refreshCommunityTimelineProgress, 60000);
+        }
+
+        function refreshCommunityTimelineProgress() {
+            document.querySelectorAll('.community-timeline-progress').forEach(fill => {
+                const start = Number(fill.dataset.startMs);
+                const end = Number(fill.dataset.endMs);
+                const progress = Math.max(0, Math.min(1, (Date.now() - start) / Math.max(60000, end - start)));
+                fill.style.height = `${progress * 100}%`;
+            });
+        }
+
+        async function copyCommunityEuiLink() {
+            const linkInput = document.getElementById('communityEuiLink');
+            try {
+                await navigator.clipboard.writeText(linkInput.value);
+            } catch (error) {
+                linkInput.focus();
+                linkInput.select();
+                if (!document.execCommand('copy')) {
+                    showLoginToast('Unable to copy the event link. Please copy it manually.', 'negative');
+                    return;
+                }
+            }
+            showLoginToast('Community event link copied.');
+        }
+
+        function saveCommunityEvent() {
+            if (!isAdmin || isProfileMode) return;
+            const eventId = document.getElementById('communityEventId').value;
+            const start = dateFromLocalDateTimeInput(document.getElementById('communityStart').value);
+            const end = dateFromLocalDateTimeInput(document.getElementById('communityEnd').value);
+            const title = document.getElementById('communityTitle').value.trim();
+            const endOnFollowingDayAtMidnight = start && end && end.getHours() === 0 && end.getMinutes() === 0
+                && formatDateString(end) === formatDateString(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1));
+            if (!start || !end || end <= start || (start.toDateString() !== end.toDateString() && !endOnFollowingDayAtMidnight)) {
+                alert('Set a valid event start and end on the same local date (or ending at midnight).');
+                return;
+            }
+            if (!title) {
+                alert('Please enter an event title.');
+                return;
+            }
+            const dayIndex = (start.getDay() + 6) % 7;
+            const startMinute = start.getHours() * 60 + start.getMinutes();
+            const endMinute = endOnFollowingDayAtMidnight ? 1440 : end.getHours() * 60 + end.getMinutes();
+            const existingCommunityEvent = eventId
+                ? calCommunityEvents.find(item => item.eui === eventId)
+                : null;
+            const timeChanged = !existingCommunityEvent
+                || existingCommunityEvent.startUtcIso !== start.toISOString()
+                || existingCommunityEvent.endUtcIso !== end.toISOString();
+            if (timeChanged) {
+                for (let minute = startMinute; minute < endMinute; minute++) {
+                    if (!isCommunityMinuteFree(dayIndex, start, minute, eventId)) {
+                        alert('This time is no longer free for the selected user filters. Choose another period.');
+                        return;
+                    }
+                }
+            }
+
+            const scheduleRows = [...document.querySelectorAll('#communityScheduleRows .community-schedule-row')];
+            const schedule = scheduleRows.map(row => {
+                const at = dateFromLocalDateTimeInput(row.querySelector('.community-schedule-at').value);
+                const estimatedAt = dateFromLocalDateTimeInput(row.querySelector('.community-schedule-delay').value);
+                return {
+                    title: row.querySelector('.community-schedule-title').value.trim(),
+                    at,
+                    status: row.querySelector('.community-schedule-status').value,
+                    estimatedAt
+                };
+            });
+            if (schedule.some(entry => !entry.title || !entry.at)) {
+                alert('Complete the title and time for each schedule timestamp, or remove the empty row.');
+                return;
+            }
+            if (schedule.some(entry => entry.at < start || entry.at > end)) {
+                alert('Schedule timestamps must fall within the event start and end times.');
+                return;
+            }
+            schedule.sort((a, b) => a.at - b.at);
+            const storedSchedule = schedule.map(entry => ({
+                title: entry.title,
+                atUtcIso: entry.at.toISOString(),
+                status: entry.status,
+                estimatedAtUtcIso: entry.estimatedAt ? entry.estimatedAt.toISOString() : null
+            }));
+            const links = document.getElementById('communityLinks').value.split(/\r?\n/)
+                .map(link => link.trim()).filter(Boolean);
+            const invalidLink = links.find(link => !isSafeCommunityUrl(link));
+            const bannerUrl = document.getElementById('communityBanner').value.trim();
+            if (invalidLink || (bannerUrl && !isSafeCommunityUrl(bannerUrl))) {
+                alert('Links and banner images must use valid http:// or https:// URLs.');
+                return;
+            }
+
+            const eventData = {
+                title,
+                host: document.getElementById('communityHost').value.trim() || currentUser,
+                cohost: document.getElementById('communityCohost').value.trim(),
+                bannerUrl,
+                description: document.getElementById('communityDescription').value.trim(),
+                links,
+                destination: document.getElementById('communityDestination').value.trim(),
+                misc: document.getElementById('communityMisc').value.trim(),
+                startUtcIso: start.toISOString(),
+                endUtcIso: end.toISOString(),
+                schedule: storedSchedule,
+                updatedAtUtcIso: new Date().toISOString(),
+                updatedBy: currentUser
+            };
+            const eventRef = eventId ? database.ref(`communityEvents/${eventId}`) : database.ref('communityEvents').push();
+            const eui = eventId || eventRef.key;
+            eventRef.set(eventData).then(() => {
+                document.getElementById('communityEventId').value = eui;
+                document.getElementById('communityEditorTitle').innerText = 'Edit Community Event';
+                document.getElementById('communityEuiLink').value = communityEuiUrl(eui);
+                document.getElementById('communityEuiEditorRow').style.display = 'flex';
+                showLoginToast('Community event saved.');
+            }).catch(error => {
+                console.error('Community event save failed:', error);
+                showLoginToast('Unable to save the community event.', 'negative');
+            });
+        }
+
+        function isCommunityMinuteFree(dayIndex, date, minute, ignoredEui) {
+            const dateString = formatDateString(date);
+            const filteredEventsOverlap = calEventsData.some(item => {
+                if (calActiveUserFilters[item.user] !== true || !doesCalendarEventOccurOnDate(item, date)) return false;
+                const localTimes = getLocalDisplayTimes(item);
+                if (localTimes.day !== dayIndex) return false;
+                return localTimes.start * 60 < minute + 1 && localTimes.end * 60 > minute;
+            });
+            if (filteredEventsOverlap) return false;
+            return !calCommunityEvents.some(item => {
+                if (item.eui === ignoredEui) return false;
+                const eventStart = item.startUtcIso ? new Date(item.startUtcIso) : null;
+                const eventEnd = item.endUtcIso ? new Date(item.endUtcIso) : null;
+                if (!eventStart || !eventEnd || formatDateString(eventStart) !== dateString) return false;
+                const eventStartMinute = eventStart.getHours() * 60 + eventStart.getMinutes();
+                const eventEndMinute = formatDateString(eventEnd) !== dateString && eventEnd.getHours() === 0 && eventEnd.getMinutes() === 0
+                    ? 1440
+                    : eventEnd.getHours() * 60 + eventEnd.getMinutes();
+                return eventStartMinute < minute + 1 && eventEndMinute > minute;
+            });
+        }
+
+        function isSafeCommunityUrl(value) {
+            try {
+                const parsed = new URL(value, window.location.href);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function buildCommunityEventDetails(eventItem) {
+            const box = document.createElement('article');
+            box.className = 'eui-page-box';
+            box.style.cssText = 'background:white;padding:clamp(16px,4vw,28px);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.12);';
+            const title = document.createElement('h2');
+            title.style.cssText = 'margin:0 0 8px;color:#7546a8;';
+            title.textContent = eventItem.title || 'Community Event';
+            box.appendChild(title);
+
+            const eventStart = new Date(eventItem.startUtcIso);
+            const eventEnd = new Date(eventItem.endUtcIso);
+            const meta = document.createElement('p');
+            meta.style.cssText = 'margin:0 0 12px;color:#555;font-size:.9rem;';
+            meta.textContent = `${eventStart.toLocaleString()} – ${eventEnd.toLocaleString()}`;
+            box.appendChild(meta);
+
+            if (eventItem.bannerUrl && isSafeCommunityUrl(eventItem.bannerUrl)) {
+                const banner = document.createElement('img');
+                banner.className = 'community-banner';
+                banner.src = eventItem.bannerUrl;
+                banner.alt = `${eventItem.title || 'Community event'} banner`;
+                banner.addEventListener('error', () => {
+                    const fallback = document.createElement('p');
+                    fallback.className = 'community-banner-error';
+                    fallback.append('Banner image could not be loaded. ');
+                    const link = document.createElement('a');
+                    link.href = eventItem.bannerUrl;
+                    link.textContent = 'Open image';
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    fallback.appendChild(link);
+                    banner.replaceWith(fallback);
+                }, { once: true });
+                box.appendChild(banner);
+            }
+            const people = document.createElement('p');
+            people.style.cssText = 'margin:0 0 10px;color:#555;';
+            people.textContent = `Host: ${eventItem.host || 'Not specified'}${eventItem.cohost ? ` · Co-host: ${eventItem.cohost}` : ''}`;
+            box.appendChild(people);
+
+            if (eventItem.description) {
+                const description = document.createElement('p');
+                description.className = 'community-details-text';
+                description.textContent = eventItem.description;
+                box.appendChild(description);
+            }
+            if (eventItem.links && eventItem.links.length) {
+                const links = document.createElement('div');
+                links.className = 'community-details-links';
+                eventItem.links.filter(isSafeCommunityUrl).forEach(url => {
+                    const anchor = document.createElement('a');
+                    anchor.href = url;
+                    anchor.textContent = url;
+                    anchor.target = '_blank';
+                    anchor.rel = 'noopener noreferrer';
+                    links.appendChild(anchor);
+                });
+                if (links.childElementCount) box.appendChild(links);
+            }
+            if (eventItem.destination) {
+                const destination = document.createElement('p');
+                destination.className = 'community-details-text';
+                destination.textContent = `Destination: ${eventItem.destination}`;
+                box.appendChild(destination);
+            }
+            if (eventItem.misc) {
+                const misc = document.createElement('p');
+                misc.className = 'community-details-text';
+                misc.textContent = eventItem.misc;
+                box.appendChild(misc);
+            }
+            const timeline = document.createElement('div');
+            timeline.className = 'community-timeline';
+            const track = document.createElement('div');
+            track.className = 'community-timeline-track';
+            track.style.cssText = 'position:absolute;left:0;top:0;width:12px;height:100%;';
+            const fill = document.createElement('div');
+            fill.className = 'community-timeline-progress';
+            track.appendChild(fill);
+            timeline.appendChild(track);
+            const schedule = (eventItem.schedule || []).filter(entry => entry.atUtcIso && entry.title)
+                .slice().sort((a, b) => new Date(a.atUtcIso) - new Date(b.atUtcIso));
+            const durationMs = Math.max(60000, eventEnd - eventStart);
+            const now = Date.now();
+            const progress = Math.max(0, Math.min(1, (now - eventStart.getTime()) / durationMs));
+            fill.dataset.startMs = String(eventStart.getTime());
+            fill.dataset.endMs = String(eventEnd.getTime());
+            fill.style.height = `${progress * 100}%`;
+            schedule.forEach(entry => {
+                const at = new Date(entry.atUtcIso);
+                const item = document.createElement('div');
+                item.className = `community-timeline-item status-${entry.status || 'planned'}`;
+                const time = document.createElement('div');
+                time.className = 'community-timeline-time';
+                time.textContent = at.toLocaleString();
+                const name = document.createElement('div');
+                name.className = 'community-timeline-title';
+                name.textContent = entry.title;
+                const status = document.createElement('div');
+                status.className = 'community-timeline-status';
+                status.textContent = `${(entry.status || 'planned').toUpperCase()}${entry.status === 'delayed' && entry.estimatedAtUtcIso ? ` · Estimated ${new Date(entry.estimatedAtUtcIso).toLocaleString()}` : entry.status === 'delayed' ? ' · No estimate' : ''}`;
+                item.append(time, name, status);
+                timeline.appendChild(item);
+            });
+            if (schedule.length) {
+                const scheduleHeading = document.createElement('h3');
+                scheduleHeading.textContent = 'Schedule';
+                scheduleHeading.style.color = '#7546a8';
+                box.appendChild(scheduleHeading);
+                box.appendChild(timeline);
+            }
+            return box;
+        }
+
+        function showCommunityEventDetails(eventItem) {
+            const content = document.getElementById('communityEventDetailsContent');
+            content.innerHTML = '';
+            content.appendChild(buildCommunityEventDetails(eventItem));
+            const actions = document.getElementById('communityEventDetailsActions');
+            actions.innerHTML = '';
+            if (isAdmin && !isProfileMode) {
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'btn';
+                editButton.textContent = 'Edit event';
+                editButton.addEventListener('click', () => openCommunityEventEditor(eventItem));
+                actions.appendChild(editButton);
+            }
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = 'btn-cancel';
+            closeButton.textContent = 'Close';
+            closeButton.addEventListener('click', closeCommunityDetails);
+            actions.appendChild(closeButton);
+            document.getElementById('communityEventDetails').classList.add('active');
+        }
+
+        function closeCommunityDetails() {
+            document.getElementById('communityEventDetails').classList.remove('active');
+        }
+
         function closeCalModal() {
-            document.getElementById("eventModal").classList.remove("active");
+            const modalOverlay = document.getElementById("eventModal");
+            if (modalOverlay) {
+                delete modalOverlay.dataset.targetUser;
+                delete modalOverlay.dataset.weekMonday;
+            }
+            modalOverlay.classList.remove("active");
         }
 
         function closeOverflowModal() {
             document.getElementById("overflowModal").classList.remove("active");
         }
+
+        let mgmtSelectedCalUser = "";
+        let mgmtCalMonday = null;
+        let mgmtDragActive = false;
+        let mgmtDragDay = null;
+        let mgmtDragStartHour = null;
+        let mgmtDragEndHour = null;
 
         function saveCalendarEvent() {
             if (isProfileMode) return;
@@ -2721,7 +3706,15 @@
                 return;
             }
 
-            const originDate = new Date(calCurrentMonday);
+            const existingEvent = id ? calEventsData.find(e => e.id === id) : null;
+            const modalOverlay = document.getElementById("eventModal");
+            const overrideUser = modalOverlay ? modalOverlay.dataset.targetUser : "";
+            const ownerUser = existingEvent ? existingEvent.user : (overrideUser || currentUser);
+            const baseMonday = (modalOverlay && modalOverlay.dataset.weekMonday)
+                ? new Date(modalOverlay.dataset.weekMonday)
+                : calCurrentMonday;
+
+            const originDate = new Date(baseMonday);
             originDate.setDate(originDate.getDate() + day);
 
             const startDateUtc = new Date(originDate);
@@ -2730,11 +3723,10 @@
             const endDateUtc = new Date(originDate);
             endDateUtc.setHours(Math.floor(end), Math.round((end - Math.floor(end)) * 60), 0, 0);
 
-            const existingEvent = id ? calEventsData.find(e => e.id === id) : null;
             const createdDate = existingEvent ? (existingEvent.createdDate || formatDateString(originDate)) : formatDateString(originDate);
 
             const eventData = {
-                user: currentUser,
+                user: ownerUser,
                 day: day,
                 reason: reason,
                 start: start,
@@ -2857,6 +3849,8 @@
         function renderCalEvents() {
             if (!calInitialized) return;
             if (!isHeatmapMode()) clearHeatmapHover();
+            const createHint = document.getElementById('communityCreateHint');
+            if (createHint) createHint.style.display = isAdmin && !isProfileMode && !calIsEditMode ? 'block' : 'none';
 
             for (let d = 0; d < 7; d++) {
                 document.getElementById(`day-${d}`).querySelectorAll('.event-block').forEach(b => b.remove());
@@ -2869,7 +3863,7 @@
                     const dayEvents = [];
                     calEventsData.forEach(item => {
                         if (isProfileMode && profileTargetUser && String(item.user || '').toLowerCase() !== profileTargetUser) return;
-                        if (!isProfileMode && !isAdmin && item.user !== currentUser) return;
+                        if (!isProfileMode && item.user !== currentUser) return;
                         if (shouldRenderInCurrentWeek(item, d)) {
                             dayEvents.push({ ...item, localTimes: getLocalDisplayTimes(item) });
                         }
@@ -2962,6 +3956,42 @@
                         }
                     }
                 }
+            }
+            appendCommunityEventBlocks();
+
+            function appendCommunityEventBlocks() {
+                calCommunityEvents.forEach(item => {
+                    const start = item.startUtcIso ? new Date(item.startUtcIso) : null;
+                    const end = item.endUtcIso ? new Date(item.endUtcIso) : null;
+                    if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return;
+                    const dayIndex = (start.getDay() + 6) % 7;
+                    const calendarDate = new Date(calCurrentMonday);
+                    calendarDate.setDate(calendarDate.getDate() + dayIndex);
+                    if (formatDateString(start) !== formatDateString(calendarDate)) return;
+                    const startHour = start.getHours() + start.getMinutes() / 60;
+                    const endHour = formatDateString(end) !== formatDateString(start) && end.getHours() === 0 && end.getMinutes() === 0
+                        ? 24
+                        : end.getHours() + end.getMinutes() / 60;
+                    const block = document.createElement('div');
+                    block.className = 'event-block community-event-block';
+                    block.style.top = `${startHour / 24 * 100}%`;
+                    block.style.height = `${Math.max(0.5, (endHour - startHour) / 24 * 100)}%`;
+                    block.style.left = '2px';
+                    block.style.width = 'calc(100% - 4px)';
+                    block.title = item.title || 'Community Event';
+                    block.innerHTML = `<span>COMMUNITY EVENT</span><span>${escapeHtml(item.title || 'Community Event')} (${formatTimeStr(startHour)}-${formatTimeStr(endHour)})</span>`;
+                    block.addEventListener('click', event => {
+                        event.stopPropagation();
+                        showCommunityEventDetails(item);
+                    });
+                    document.getElementById(`day-${dayIndex}`).appendChild(block);
+                });
+            }
+
+            function escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, character => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[character]);
             }
         }
 
@@ -3526,6 +4556,7 @@
             hubContainer.style.display = 'flex';
             userBadge.innerText = `User: ${currentUser}${isAdmin ? ' (Admin)' : ''}`;
 
+            resetTabsToPortal();
             adminTabBar.style.display = 'flex';
             document.getElementById('managementTabBtn').style.display = isAdmin ? 'inline-block' : 'none';
             if (isAdmin) listenUserManagementData();
@@ -3821,6 +4852,274 @@
                 .catch(() => showLoginToast(`Failed to delete calendar data for '${username}'`, 'negative'));
         }
 
+        
+        function ensureMgmtCalendarGrid() {
+            const grid = document.getElementById("mgmtCalGrid");
+            if (!grid || grid.dataset.built === "true") return;
+            grid.dataset.built = "true";
+            grid.innerHTML = "";
+
+            const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+            const corner = document.createElement("div");
+            corner.className = "time-header";
+            grid.appendChild(corner);
+
+            for (let d = 0; d < 7; d++) {
+                const dh = document.createElement("div");
+                dh.className = "day-header";
+                dh.id = `mgmt-dh-${d}`;
+                dh.innerText = dayNames[d];
+                grid.appendChild(dh);
+            }
+
+            const timeCol = document.createElement("div");
+            timeCol.className = "time-column";
+            for (let h = 0; h < 24; h++) {
+                const slot = document.createElement("div");
+                slot.className = "time-slot-label";
+                slot.innerText = `${String(h).padStart(2, '0')}:00`;
+                timeCol.appendChild(slot);
+            }
+            grid.appendChild(timeCol);
+
+            for (let d = 0; d < 7; d++) {
+                const col = document.createElement("div");
+                col.className = "mgmt-cal-day-col";
+                col.id = `mgmt-day-${d}`;
+                for (let h = 0; h < 24; h++) {
+                    const cell = document.createElement("div");
+                    cell.className = "hour-cell";
+                    cell.dataset.hour = h;
+                    cell.addEventListener("mousedown", () => {
+                        if (!mgmtSelectedCalUser) return;
+                        mgmtDragActive = true;
+                        mgmtDragDay = d;
+                        mgmtDragStartHour = h;
+                        mgmtDragEndHour = h;
+                        highlightMgmtCells();
+                    });
+                    cell.addEventListener("mouseenter", () => {
+                        if (!mgmtDragActive || mgmtDragDay !== d) return;
+                        mgmtDragEndHour = h;
+                        highlightMgmtCells();
+                    });
+                    cell.addEventListener("mouseup", () => {
+                        if (!mgmtDragActive) return;
+                        mgmtDragActive = false;
+                        const s = Math.min(mgmtDragStartHour, mgmtDragEndHour);
+                        const e = Math.max(mgmtDragStartHour, mgmtDragEndHour) + 1;
+                        clearMgmtCells();
+                        openMgmtNewBlockModal(d, s, e);
+                    });
+                    col.appendChild(cell);
+                }
+                grid.appendChild(col);
+            }
+        }
+
+        function highlightMgmtCells() {
+            clearMgmtCells();
+            if (mgmtDragDay === null) return;
+            const s = Math.min(mgmtDragStartHour, mgmtDragEndHour);
+            const e = Math.max(mgmtDragStartHour, mgmtDragEndHour);
+            const col = document.getElementById(`mgmt-day-${mgmtDragDay}`);
+            if (!col) return;
+            for (let h = s; h <= e; h++) {
+                const cell = col.querySelector(`[data-hour="${h}"]`);
+                if (cell) cell.classList.add("selecting");
+            }
+        }
+
+        function clearMgmtCells() {
+            document.querySelectorAll("#mgmtCalGrid .hour-cell.selecting").forEach(c => c.classList.remove("selecting"));
+        }
+
+        function syncMgmtCalendarUsers(usersMap) {
+            if (!isAdmin || isProfileMode) return;
+            ensureMgmtCalendarGrid();
+            if (!mgmtCalMonday) {
+                mgmtCalMonday = getMonday(new Date());
+            }
+            const select = document.getElementById("mgmtCalUserSelect");
+            if (!select) return;
+
+            const allUsers = Object.keys(usersMap || {});
+            const prev = mgmtSelectedCalUser || select.value;
+            select.innerHTML = "";
+
+            if (!allUsers.length) {
+                mgmtSelectedCalUser = "";
+                const opt = document.createElement("option");
+                opt.value = "";
+                opt.innerText = "No users available";
+                select.appendChild(opt);
+                renderMgmtUserCalendar();
+                return;
+            }
+
+            allUsers.forEach(u => {
+                const opt = document.createElement("option");
+                opt.value = u;
+                opt.innerText = u;
+                select.appendChild(opt);
+            });
+
+            mgmtSelectedCalUser = allUsers.includes(prev) ? prev : allUsers[0];
+            select.value = mgmtSelectedCalUser;
+            renderMgmtUserCalendar();
+        }
+
+        function setMgmtCalendarTargetUser(username) {
+            mgmtSelectedCalUser = username || "";
+            const select = document.getElementById("mgmtCalUserSelect");
+            if (select && select.value !== mgmtSelectedCalUser) {
+                select.value = mgmtSelectedCalUser;
+            }
+            renderMgmtUserCalendar();
+        }
+
+        function openMgmtCalendarPopup(username = null) {
+            if (!isAdmin || isProfileMode) return;
+            syncMgmtCalendarUsers(calUsersDataMap);
+            if (username) {
+                setMgmtCalendarTargetUser(username);
+            }
+            const modal = document.getElementById("mgmtUserCalendarModal");
+            if (modal) {
+                modal.classList.add("active");
+                renderMgmtUserCalendar();
+            }
+        }
+
+        function closeMgmtCalendarPopup() {
+            const modal = document.getElementById("mgmtUserCalendarModal");
+            if (modal) modal.classList.remove("active");
+        }
+
+        function inspectUserCalendarInMgmt(username) {
+            if (!isAdmin || isProfileMode) return;
+            const currentTabBtn = document.querySelector('.tab-btn.active');
+            if (!currentTabBtn || currentTabBtn.dataset.tab !== 'management') {
+                switchTab('management');
+                setTimeout(() => openMgmtCalendarPopup(username), 520);
+            } else {
+                openMgmtCalendarPopup(username);
+            }
+        }
+
+        function shiftMgmtCalendarWeek(deltaDays) {
+            if (!mgmtCalMonday) mgmtCalMonday = getMonday(new Date());
+            const nextMon = new Date(mgmtCalMonday);
+            nextMon.setDate(nextMon.getDate() + deltaDays);
+            mgmtCalMonday = nextMon;
+            renderMgmtUserCalendar();
+        }
+
+        function openMgmtNewBlockModal(day = 0, startHour = 9, endHour = 10) {
+            if (!mgmtSelectedCalUser) {
+                showLoginToast("Select a user first", "negative");
+                return;
+            }
+            const savedMonday = calCurrentMonday;
+            calCurrentMonday = mgmtCalMonday || getMonday(new Date());
+            openCalModalForNew(day, startHour, endHour);
+            calCurrentMonday = savedMonday;
+
+            const modalOverlay = document.getElementById("eventModal");
+            modalOverlay.dataset.targetUser = mgmtSelectedCalUser;
+            modalOverlay.dataset.weekMonday = (mgmtCalMonday || getMonday(new Date())).toISOString();
+            document.getElementById("modalTitle").innerText = `Add Block (${mgmtSelectedCalUser})`;
+        }
+
+        function openMgmtEditBlock(item, dayIndex) {
+            const savedMonday = calCurrentMonday;
+            calCurrentMonday = mgmtCalMonday || getMonday(new Date());
+            openEditModal(item, dayIndex);
+            calCurrentMonday = savedMonday;
+
+            const modalOverlay = document.getElementById("eventModal");
+            modalOverlay.dataset.targetUser = item.user || mgmtSelectedCalUser;
+            modalOverlay.dataset.weekMonday = (mgmtCalMonday || getMonday(new Date())).toISOString();
+            document.getElementById("modalTitle").innerText = `Modify Block (${item.user})`;
+        }
+
+        function renderMgmtUserCalendar() {
+            if (!isAdmin || isProfileMode) return;
+            ensureMgmtCalendarGrid();
+            if (!mgmtCalMonday) mgmtCalMonday = getMonday(new Date());
+
+            const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+            const sunday = new Date(mgmtCalMonday);
+            sunday.setDate(sunday.getDate() + 6);
+            const weekLabel = document.getElementById("mgmtCalWeekLabel");
+            if (weekLabel) {
+                weekLabel.innerText = `${mgmtCalMonday.toLocaleDateString()} - ${sunday.toLocaleDateString()}`;
+            }
+
+            for (let d = 0; d < 7; d++) {
+                const dt = new Date(mgmtCalMonday);
+                dt.setDate(dt.getDate() + d);
+                const dh = document.getElementById(`mgmt-dh-${d}`);
+                if (dh) dh.innerText = `${dayNames[d]} ${dt.getDate()}/${dt.getMonth() + 1}`;
+                const col = document.getElementById(`mgmt-day-${d}`);
+                if (col) col.querySelectorAll(".event-block").forEach(b => b.remove());
+            }
+
+            if (!mgmtSelectedCalUser) {
+                return;
+            }
+
+            const savedMonday = calCurrentMonday;
+            calCurrentMonday = mgmtCalMonday;
+
+            for (let d = 0; d < 7; d++) {
+                const col = document.getElementById(`mgmt-day-${d}`);
+                const dayEvents = [];
+                calEventsData.forEach(item => {
+                    if (String(item.user || '').toLowerCase() !== mgmtSelectedCalUser.toLowerCase()) return;
+                    if (shouldRenderInCurrentWeek(item, d)) {
+                        const localTimes = getLocalDisplayTimes(item);
+                        dayEvents.push({ ...item, localTimes, dayIndex: d });
+                    }
+                });
+
+                dayEvents.sort((a, b) => a.localTimes.start - b.localTimes.start);
+                const groups = [];
+                dayEvents.forEach(ev => {
+                    let placed = false;
+                    for (const g of groups) {
+                        if (g.some(other => !(ev.localTimes.end <= other.localTimes.start || ev.localTimes.start >= other.localTimes.end))) {
+                            g.push(ev);
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) groups.push([ev]);
+                });
+
+                groups.forEach(group => {
+                    const widthPct = 100 / group.length;
+                    group.forEach((item, idx) => {
+                        const block = document.createElement("div");
+                        block.className = "event-block";
+                        block.style.top = `${(item.localTimes.start / 24) * 100}%`;
+                        block.style.height = `${Math.max(1.5, ((item.localTimes.end - item.localTimes.start) / 24) * 100)}%`;
+                        block.style.left = `calc(${idx * widthPct}% + 1px)`;
+                        block.style.width = `calc(${widthPct}% - 2px)`;
+                        block.style.backgroundColor = item.color || "#ff85a2";
+                        block.innerHTML = `<span>${item.reason}</span><span>(${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
+                        block.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            openMgmtEditBlock(item, d);
+                        });
+                        col.appendChild(block);
+                    });
+                });
+            }
+
+            calCurrentMonday = savedMonday;
+        }
+
         // --- MANAGEMENT PANEL FUNCTIONS ---
         function buildPortalLoginUrl(username, pin) {
             return `https://flairdiva.github.io/MyProjects/?user=${encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
@@ -3841,6 +5140,7 @@
                 tableBody.innerHTML = "";
                 if (snapshot.exists()) {
                     const usersMap = snapshot.val();
+                    syncMgmtCalendarUsers(usersMap);
                     Object.keys(usersMap).forEach(u => {
                         const userObj = usersMap[u];
                         const isUserAdmin = userObj.admin === true || userObj.admin === "true";
@@ -3898,6 +5198,7 @@
                                         ${banInfo
                                             ? `<button type="button" class="mod-menu-item" onclick="unbanUser('${u}')">🔓 Unban User</button>`
                                             : `<button type="button" class="mod-menu-item danger" onclick="banUser('${u}')">🔨 Ban User</button>`}
+                                        <button type="button" class="mod-menu-item" onclick="inspectUserCalendarInMgmt('${u}')">📅 View / Edit Calendar</button>
                                         <button type="button" class="mod-menu-item danger" onclick="deleteUserCalendarData('${u}')">🗑️ Delete All Data</button>
                                         <button type="button" class="mod-menu-item danger" onclick="deleteUser('${u}')">❌ Delete Account</button>
                                     </div>
