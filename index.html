@@ -1,9 +1,15 @@
 <iframe id="app" title="Flairs Hub" style="width:100%;height:100vh;border:0"></iframe>
 <script>
   const backend = "https://desktop-o9u2dnb.tailbc11c8.ts.net";
-  const target = new URL(
-    location.pathname + location.search + location.hash,
-    backend
-  );
+  const pagesBase = "/MyProjects";
+  let appPath = location.pathname;
+
+  if (appPath === pagesBase || appPath === pagesBase + "/") {
+    appPath = "/";
+  } else if (appPath.startsWith(pagesBase + "/")) {
+    appPath = appPath.slice(pagesBase.length);
+  }
+
+  const target = new URL(appPath + location.search + location.hash, backend);
   document.getElementById("app").src = target.href;
 </script>
