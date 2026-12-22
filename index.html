@@ -1448,6 +1448,15 @@
 
         .user-table th { color: var(--accent-pink); }
 
+        .user-pin {
+            filter: blur(5px);
+            transition: filter 0.15s ease;
+        }
+
+        .user-pin:hover, .user-pin:focus {
+            filter: none;
+        }
+
         .link-input-group {
             display: flex;
             gap: 5px;
@@ -4809,28 +4818,66 @@
             }
         });
 
-        function openModerationPromptModal({ title, subtitle, label, initialValue, onConfirm }) {
+        function openModerationPromptModal({ title, subtitle, label, initialValue, onConfirm, inputType = 'textarea' }) {
             pendingModAction = onConfirm;
             document.getElementById('modPromptTitle').innerText = title;
             document.getElementById('modPromptSubtitle').innerText = subtitle || '';
-            document.getElementById('modPromptLabel').innerText = label || 'Details';
-            document.getElementById('modPromptInput').value = initialValue || '';
+            const labelElement = document.getElementById('modPromptLabel');
+            const textInput = document.getElementById('modPromptInput');
+            const pinInput = document.getElementById('modPromptPinInput');
+            const usePinInput = inputType === 'password';
+            labelElement.innerText = label || 'Details';
+            labelElement.htmlFor = usePinInput ? 'modPromptPinInput' : 'modPromptInput';
+            textInput.style.display = usePinInput ? 'none' : '';
+            pinInput.style.display = usePinInput ? '' : 'none';
+            textInput.value = usePinInput ? '' : (initialValue || '');
+            pinInput.value = usePinInput ? (initialValue || '') : '';
             document.getElementById('moderationPromptModal').classList.add('active');
-            setTimeout(() => document.getElementById('modPromptInput').focus(), 20);
+            setTimeout(() => (usePinInput ? pinInput : textInput).focus(), 20);
         }
 
         function closeModerationPromptModal() {
             pendingModAction = null;
+            document.getElementById('modPromptPinInput').value = '';
             document.getElementById('moderationPromptModal').classList.remove('active');
         }
 
         function confirmModerationPrompt() {
-            const val = document.getElementById('modPromptInput').value.trim();
+            const pinInput = document.getElementById('modPromptPinInput');
+            const activeInput = pinInput.style.display === 'none'
+                ? document.getElementById('modPromptInput')
+                : pinInput;
+            const val = activeInput.value.trim();
             const action = pendingModAction;
             closeModerationPromptModal();
             if (typeof action === 'function') {
                 action(val);
             }
+        }
+
+        function changeUserPin(username) {
+            closeModerationDropdown();
+            openModerationPromptModal({
+                title: `Change PIN for '${username}'`,
+                subtitle: 'Enter a new 4-digit PIN.',
+                label: 'New 4-digit PIN',
+                inputType: 'password',
+                onConfirm: (newPin) => {
+                    if (!/^\d{4}$/.test(newPin)) {
+                        showLoginToast('PIN must be exactly 4 digits', 'negative');
+                        return;
+                    }
+                    database.ref(`users/${username}/pin`).set(newPin)
+                        .then(() => {
+                            if (username === currentUser) {
+                                currentPin = newPin;
+                                localStorage.setItem('flairs_hub_pin', newPin);
+                            }
+                            showLoginToast(`PIN changed for <b>${username}</b>`);
+                        })
+                        .catch(() => showLoginToast(`Failed to change PIN for '${username}'`, 'negative'));
+                }
+            });
         }
 
         function warnUser(username) {
@@ -5254,7 +5301,7 @@
                         const row = document.createElement("tr");
                         row.innerHTML = `
                             <td><b>${u}</b>${statusBadges}</td>
-                            <td>${safePin}</td>
+                            <td><span class="user-pin" tabindex="0" aria-label="PIN hidden; hover or focus to reveal">${safePin}</span></td>
                             <td>${isUserAdmin ? 'Admin' : 'User'}</td>
                             <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
                             <td>
@@ -5283,6 +5330,7 @@
                                         ${noticeInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserNotice('${u}')">✅ Clear Notice</button>` : ''}
                                         <button type="button" class="mod-menu-item" onclick="warnUser('${u}')">⚠️ Warn User</button>
                                         ${warnInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserWarning('${u}')">✅ Clear Warning</button>` : ''}
+                                        <button type="button" class="mod-menu-item" onclick="changeUserPin('${u}')">🔑 Change PIN</button>
                                         ${banInfo
                                             ? `<button type="button" class="mod-menu-item" onclick="unbanUser('${u}')">🔓 Unban User</button>`
                                             : `<button type="button" class="mod-menu-item danger" onclick="banUser('${u}')">🔨 Ban User</button>`}
@@ -5444,6 +5492,7 @@
             <div class="form-group">
                 <label id="modPromptLabel" for="modPromptInput">Message</label>
                 <textarea id="modPromptInput" rows="4" style="padding:8px; border:1px solid var(--light-pink); border-radius:8px; font:inherit; resize:vertical;"></textarea>
+                <input id="modPromptPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" style="display:none; width:100%; padding:8px; border:1px solid var(--light-pink); border-radius:8px; font:inherit;">
             </div>
             <div class="modal-buttons">
                 <button type="button" class="btn-cancel" onclick="closeModerationPromptModal()">Cancel</button>
