@@ -2052,6 +2052,12 @@
                 database.ref('users').on('value', (snapshot) => {
                     calUsersDataMap = snapshot.exists() ? snapshot.val() : {};
                     calUsersList = Object.keys(calUsersDataMap);
+
+                    Object.keys(calActiveUserFilters).forEach((filteredUser) => {
+                        if (!calUsersDataMap[filteredUser]) {
+                            delete calActiveUserFilters[filteredUser];
+                        }
+                    });
                     if (currentUser && calUsersDataMap[currentUser]) {
                         userCanEdit = calUsersDataMap[currentUser].canEdit !== undefined
                             ? (calUsersDataMap[currentUser].canEdit === true || calUsersDataMap[currentUser].canEdit === "true")
@@ -2526,7 +2532,7 @@
                     const dayCol = document.getElementById(`day-${d}`);
                     const minutes = new Array(1440).fill(false);
                     calEventsData.forEach(e => {
-                        if (calActiveUserFilters[e.user] !== false && shouldRenderInCurrentWeek(e, d)) {
+                        if (calActiveUserFilters[e.user] === true && shouldRenderInCurrentWeek(e, d)) {
                             const localTimes = getLocalDisplayTimes(e);
                             const startMin = Math.max(0, Math.min(1439, Math.floor(localTimes.start * 60)));
                             const endMin = Math.max(0, Math.min(1440, Math.floor(localTimes.end * 60)));
@@ -3110,8 +3116,15 @@ function copyUserLink(username) {
         }
 
         function deleteUser(username) {
-            if (confirm(`Are you sure you want to delete the account '${username}'?`)) {
-                database.ref(`users/${username}`).remove();
+            if (confirm(`Are you sure you want to delete the account '${username}' and all of its calendar events?`)) {
+                const removals = [database.ref(`users/${username}`).remove()];
+                calEventsData
+                    .filter((ev) => ev.user === username)
+                    .forEach((ev) => removals.push(database.ref(`events/${ev.id}`).remove()));
+
+                Promise.all(removals)
+                    .then(() => showLoginToast(`Deleted account '${username}' and its events`))
+                    .catch(() => showLoginToast(`Failed to delete all data for '${username}'`, 'negative'));
             }
         }
 
