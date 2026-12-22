@@ -3008,47 +3008,68 @@
         }
 
         // --- MANAGEMENT PANEL FUNCTIONS ---
-        function listenUserManagementData() {
-            database.ref('users').on('value', (snapshot) => {
-                const tableBody = document.getElementById("userTableBody");
-                tableBody.innerHTML = "";
-                if (snapshot.exists()) {
-                    const usersMap = snapshot.val();
-                    Object.keys(usersMap).forEach(u => {
-                        const userObj = usersMap[u];
-                        const isUserAdmin = userObj.admin === true || userObj.admin === "true";
-                        const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
-                        const landingVal = userObj.landingPage || "view";
-                        const initialUrl = `[https://flairdiva.github.io/MyProjects/?user=$](https://flairdiva.github.io/MyProjects/?user=$){encodeURIComponent(u)}&pin=${encodeURIComponent(userObj.pin)}`;
-                        let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
-                        GOTO_SUBPAGES.forEach(sub => { gotoOptionsHtml += `<option value="${sub}">${sub}</option>`; });
-                        const row = document.createElement("tr");
-                        row.innerHTML = `
-                            <td><b>${u}</b></td>
-                            <td>${userObj.pin}</td>
-                            <td>${isUserAdmin ? 'Admin' : 'User'}</td>
-                            <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
-                            <td>
-                                <select onchange="updateUserLandingPage('${u}', this.value)">
-                                    <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
-                                    <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
-                                    <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
-                                </select>
-                            </td>
-                            <td><select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${userObj.pin}', this.value)">${gotoOptionsHtml}</select></td>
-                            <td>
-                                <div class="link-input-group">
-                                    <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
-                                    <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
-                                </div>
-                            </td>
-                            <td><button class="btn-danger" onclick="deleteUser('${u}')">Delete Account</button></td>
-                        `;
-                        tableBody.appendChild(row);
-                    });
-                }
+        function buildPortalLoginUrl(username, pin) {
+    return `https://flairdiva.github.io/MyProjects/?user=${encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
+}
+
+function buildGotoRedirectUrl(subpage, username, pin) {
+    const cleanSubpage = String(subpage || "").trim();
+    if (!cleanSubpage) {
+        return buildPortalLoginUrl(username, pin);
+    }
+    return `https://flairdiva.github.io/MyProjects/Goto/${encodeURIComponent(cleanSubpage)}`;
+}
+
+function listenUserManagementData() {
+    database.ref('users').on('value', (snapshot) => {
+        const tableBody = document.getElementById("userTableBody");
+        tableBody.innerHTML = "";
+        if (snapshot.exists()) {
+            const usersMap = snapshot.val();
+            Object.keys(usersMap).forEach(u => {
+                const userObj = usersMap[u];
+                const isUserAdmin = userObj.admin === true || userObj.admin === "true";
+                const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
+                const landingVal = userObj.landingPage || "view";
+                const safePin = String(userObj.pin ?? "");
+                const initialUrl = buildPortalLoginUrl(u, safePin);
+
+                let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
+                GOTO_SUBPAGES.forEach(sub => {
+                    gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
+                });
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td><b>${u}</b></td>
+                    <td>${safePin}</td>
+                    <td>${isUserAdmin ? 'Admin' : 'User'}</td>
+                    <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
+                    <td>
+                        <select onchange="updateUserLandingPage('${u}', this.value)">
+                            <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
+                            <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
+                            <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${safePin}', this.value)">
+                            ${gotoOptionsHtml}
+                        </select>
+                    </td>
+                    <td>
+                        <div class="link-input-group">
+                            <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
+                            <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
+                        </div>
+                    </td>
+                    <td><button class="btn-danger" onclick="deleteUser('${u}')">Delete Account</button></td>
+                `;
+                tableBody.appendChild(row);
             });
         }
+    });
+}
 
         function updateUserLandingPage(username, newLanding) {
             database.ref(`users/${username}/landingPage`).set(newLanding).then(() => {
@@ -3060,21 +3081,29 @@
         }
 
         function updateUserGeneratedLink(username, pin, selectedSubpage) {
-            const inputElem = document.getElementById(`link-${username}`);
-            if (!inputElem) return;
-            inputElem.value = (selectedSubpage && selectedSubpage.trim() !== "")
-                ? `[https://flairdiva.github.io/MyProjects/Goto/$](https://flairdiva.github.io/MyProjects/Goto/$){selectedSubpage}`
-                : `[https://flairdiva.github.io/MyProjects/?user=$](https://flairdiva.github.io/MyProjects/?user=$){encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
-        }
+    const inputElem = document.getElementById(`link-${username}`);
+    if (!inputElem) return;
+    inputElem.value = buildGotoRedirectUrl(selectedSubpage, username, pin);
+}
 
-        function copyUserLink(username) {
-            const inputElem = document.getElementById(`link-${username}`);
-            if (inputElem) {
-                inputElem.select();
-                navigator.clipboard.writeText(inputElem.value).then(() => showLoginToast(`URL copied to clipboard!`))
-                    .catch(() => { document.execCommand('copy'); showLoginToast(`URL copied to clipboard!`); });
-            }
+function copyUserLink(username) {
+    const inputElem = document.getElementById(`link-${username}`);
+    if (inputElem) {
+        inputElem.select();
+        const val = inputElem.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val)
+                .then(() => showLoginToast("URL copied to clipboard!"))
+                .catch(() => {
+                    document.execCommand('copy');
+                    showLoginToast("URL copied to clipboard!");
+                });
+        } else {
+            document.execCommand('copy');
+            showLoginToast("URL copied to clipboard!");
         }
+    }
+}
 
         function toggleUserCanEdit(username, canEditState) {
             database.ref(`users/${username}/canEdit`).set(canEditState);
