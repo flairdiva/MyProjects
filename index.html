@@ -1334,59 +1334,79 @@
             border: 1px solid #f5c2c7;
         }
 
-        /* --- USER WARNING INTERSTITIAL (BLOCKS TABS UNTIL ACKNOWLEDGED) --- */
-        body.warning-locked .tab-btn:not([data-tab="portal"]) {
-            opacity: 0.45;
-            pointer-events: none;
+        /* --- FULL-SCREEN WARNING OVERLAY (BLOCKS ACCESS UNTIL ACKNOWLEDGED) --- */
+        #warning-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top center, rgba(255, 169, 77, 0.22), transparent 55%),
+                linear-gradient(180deg, rgba(255, 250, 240, 0.94) 0%, rgba(255, 243, 224, 0.96) 100%);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3150;
+            color: var(--text-main);
         }
 
-        #user-warning-screen {
-            display: none;
+        #warning-overlay.active {
+            display: flex;
+        }
+
+        .warning-card {
             width: 100%;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(8px);
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.94);
             border: 1px solid #ffd8a8;
+            border-top: 4px solid #e67700;
             border-radius: 20px;
             padding: 28px;
-            box-shadow: 0 15px 35px rgba(255, 133, 162, 0.1);
+            box-shadow: 0 18px 40px rgba(230, 119, 0, 0.14);
+            display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
-        #user-warning-screen.active {
-            display: flex;
-        }
-
-        .warning-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        #user-warning-screen h2 {
+        .warning-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             color: #e67700;
+        }
+
+        .warning-card h2 {
+            color: #d97706;
             font-size: 1.5rem;
             margin: 0;
         }
 
-        .warning-lock-note {
-            font-size: 0.82rem;
-            color: var(--sub-text);
-            font-weight: 600;
+        .warning-card p {
+            color: var(--text-main);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .warning-reason-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #d97706;
         }
 
         .warning-message-box {
-            background: rgba(255, 248, 235, 0.85);
+            background: rgba(255, 248, 235, 0.78);
             border: 1px solid #ffe8cc;
             border-left: 4px solid #ff9f1c;
             border-radius: 12px;
-            padding: 14px 18px;
+            padding: 14px 16px;
             color: var(--text-main);
             line-height: 1.55;
             white-space: pre-wrap;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
         }
 
         .warning-ack-label {
@@ -1402,19 +1422,27 @@
         .warning-ack-label input {
             width: 18px;
             height: 18px;
-            accent-color: var(--accent-pink);
+            accent-color: #e67700;
             cursor: pointer;
         }
 
+        .warning-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
         .warning-dismiss-btn {
-            align-self: flex-start;
-            background: var(--accent-pink);
+            background: #e67700;
             color: #ffffff;
             border: none;
             padding: 10px 22px;
             border-radius: 20px;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
             transition: opacity 0.2s, transform 0.15s ease;
         }
@@ -1429,6 +1457,110 @@
             color: #ffffff;
             cursor: not-allowed;
             opacity: 0.85;
+        }
+
+        /* --- CALM DARK-BLUE ADMIN NOTICE OVERLAY (DISMISS BUTTON ONLY) --- */
+        #notice-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top center, rgba(56, 103, 214, 0.2), transparent 55%),
+                linear-gradient(180deg, rgba(244, 248, 255, 0.94) 0%, rgba(232, 241, 255, 0.96) 100%);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3100;
+            color: var(--text-main);
+        }
+
+        #notice-overlay.active {
+            display: flex;
+        }
+
+        .notice-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #c5d6f2;
+            border-top: 4px solid #1e3a8a;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 18px 40px rgba(30, 58, 138, 0.13);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notice-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #1e3a8a;
+        }
+
+        .notice-card h2 {
+            color: #172554;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .notice-card p {
+            color: var(--text-main);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .notice-message-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1e3a8a;
+        }
+
+        .notice-message-box {
+            background: rgba(239, 246, 255, 0.82);
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            font-size: 0.92rem;
+        }
+
+        .notice-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        .notice-dismiss-btn {
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s ease;
+        }
+
+        .notice-dismiss-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .mod-status-pill.noticed {
+            background: #dbeafe;
+            color: #1e3a8a;
+            border: 1px solid #bfdbfe;
         }
 
         /* --- COHESIVE SOFT-RED BAN OVERLAY (MATCHES HUB AESTHETIC) --- */
@@ -1604,18 +1736,6 @@
             <!-- TAB 1: PROJECTS PORTAL -->
                         <!-- TAB 1: PROJECTS PORTAL -->
             <div class="tab-content active" id="tab-portal">
-                <div id="user-warning-screen">
-                    <div class="warning-header">
-                        <h2>youre user is flagged</h2>
-                        <span class="warning-lock-note">Other tabs are locked until dismissed</span>
-                    </div>
-                    <div class="warning-message-box" id="user-warning-message"></div>
-                    <label class="warning-ack-label">
-                        <input type="checkbox" id="warning-understood-checkbox" onchange="updateWarningDismissState()">
-                        <span>understood</span>
-                    </label>
-                    <button type="button" class="warning-dismiss-btn" id="warning-dismiss-btn" disabled onclick="dismissUserWarning()">dismiss</button>
-                </div>
                 <div class="projects-grid" id="projects-grid"></div>
             </div>
 
@@ -2051,10 +2171,6 @@
         // --- TAB SWITCHING ---
         function switchTab(tabName) {
             if (isProfileMode) tabName = 'calendar';
-            if (currentUserWarning && currentUserWarning.active && tabName !== 'portal') {
-                showLoginToast('Please read and dismiss your warning first', 'negative');
-                tabName = 'portal';
-            }
             const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
             if (tabName === 'management' && !isAdmin) return;
@@ -2204,50 +2320,13 @@
                     return;
                 }
 
-                const banInfo = normalizeBanData(userData.ban);
-                if (banInfo) {
-                    currentUser = usernameInput;
-                    currentUserBan = banInfo;
-                    showBanScreen(usernameInput, banInfo);
-                    return;
-                }
-                currentUserBan = null;
-                hideBanScreen();
-
-                isAuthenticated = true;
                 currentUser = usernameInput;
                 currentPin = pinInput;
-                isAdmin = userData.admin === true || userData.admin === "true";
-                userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
-                userLandingPage = userData.landingPage || "view";
-
-                localStorage.setItem('flairs_hub_user', currentUser);
-                localStorage.setItem('flairs_hub_pin', currentPin);
-
-                authOverlay.style.display = 'none';
-                hubContainer.style.display = 'flex';
-                userBadge.innerText = `User: ${currentUser}${isAdmin ? ' (Admin)' : ''}`;
-
-                adminTabBar.style.display = 'flex';
-                document.getElementById('managementTabBtn').style.display = isAdmin ? 'inline-block' : 'none';
-                if (isAdmin) listenUserManagementData();
-
-                setupBackgroundMedia();
-                renderProjects();
-                applyUserWarningState(normalizeWarningData(userData.warning));
-                loadBlogContent();
-                initCalendarModule();
-                editBlogButton.style.display = isAdmin ? 'inline-block' : 'none';
-                calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
-                setCalendarMode(userCanEdit && userLandingPage === "edit");
-
-                if (loginSource === 'session') {
-                    showLoginToast(`Logged in as <b>${currentUser}</b> remembered from previous session`);
-                } else if (loginSource === 'link') {
-                    showLoginToast(`Automaticly logged in as <b>${currentUser}</b> via link`);
-                } else if (loginSource === 'manual') {
-                    showLoginToast(`Successfully logged in as <b>${currentUser}</b>`);
+                calUsersDataMap[currentUser] = userData;
+                if (!calInitialized) {
+                    initCalendarModule();
                 }
+                applyUserModerationState(usernameInput, userData, loginSource);
             } catch (err) {
                 console.error("Database auth error:", err);
                 showAuthError("Authentication error. Check connection.");
@@ -2265,10 +2344,12 @@
             calIsEditMode = false;
             currentUser = "";
             currentPin = "";
+            currentUserNotice = null;
             currentUserWarning = null;
             currentUserBan = null;
             hideBanScreen();
-            applyUserWarningState(null);
+            hideWarningScreen();
+            hideNoticeScreen();
 
             document.getElementById('username').value = '';
             document.getElementById('pin').value = '';
@@ -2377,18 +2458,7 @@
                     if (currentUser) {
                         const liveUser = calUsersDataMap[currentUser];
                         if (liveUser) {
-                            const liveBan = normalizeBanData(liveUser.ban);
-                            if (liveBan) {
-                                currentUserBan = liveBan;
-                                showBanScreen(currentUser, liveBan);
-                                return;
-                            } else if (currentUserBan) {
-                                currentUserBan = null;
-                                hideBanScreen();
-                                hubContainer.style.display = 'flex';
-                                setupBackgroundMedia();
-                            }
-                            applyUserWarningState(normalizeWarningData(liveUser.warning));
+                            applyUserModerationState(currentUser, liveUser, null);
                         }
                     }
                     if (currentUser && calUsersDataMap[currentUser]) {
@@ -3347,11 +3417,23 @@
         }
 
 
-        // --- MODERATION (WARNING & BAN) STATE ---
+        // --- MODERATION (NOTICE, WARNING & BAN) STATE ---
+        let currentUserNotice = null;
         let currentUserWarning = null;
         let currentUserBan = null;
         let activeModDropdownUser = null;
         let pendingModAction = null;
+
+        function normalizeNoticeData(rawNotice) {
+            if (!rawNotice) return null;
+            if (typeof rawNotice === 'string') {
+                return { message: rawNotice, active: true };
+            }
+            if (rawNotice.active === false) return null;
+            const msg = String(rawNotice.message || rawNotice.reason || rawNotice.text || '').trim();
+            if (!msg && rawNotice.active !== true) return null;
+            return { message: msg || 'Please review this notice from an admin.', active: true };
+        }
 
         function normalizeWarningData(rawWarning) {
             if (!rawWarning) return null;
@@ -3375,47 +3457,128 @@
             return { reason: reason || 'No reason provided.', active: true };
         }
 
-        function showBanScreen(username, banInfo) {
-            document.getElementById('ban-username-label').innerText = username;
-            document.getElementById('ban-reason-text').innerText = banInfo.reason || 'No reason provided.';
-            document.getElementById('ban-overlay').classList.add('active');
-            hubContainer.style.display = 'none';
-            authOverlay.style.display = 'none';
+        function pauseBgForOverlay() {
             if (bgVideoLayer) {
                 bgVideoLayer.pause();
                 bgVideoLayer.style.display = 'none';
             }
         }
 
+        function showBanScreen(username, banInfo) {
+            hideWarningScreen();
+            hideNoticeScreen();
+            document.getElementById('ban-username-label').innerText = username;
+            document.getElementById('ban-reason-text').innerText = banInfo.reason || 'No reason provided.';
+            document.getElementById('ban-overlay').classList.add('active');
+            hubContainer.style.display = 'none';
+            authOverlay.style.display = 'none';
+            pauseBgForOverlay();
+        }
+
         function hideBanScreen() {
             document.getElementById('ban-overlay').classList.remove('active');
         }
 
-        function applyUserWarningState(warningInfo) {
-            currentUserWarning = warningInfo;
-            const warnScreen = document.getElementById('user-warning-screen');
-            const warnMsg = document.getElementById('user-warning-message');
+        function showWarningScreen(username, warningInfo) {
+            hideBanScreen();
+            hideNoticeScreen();
+            document.getElementById('warning-username-label').innerText = username;
+            document.getElementById('user-warning-message').innerText = warningInfo.message || 'Please review your account activity.';
             const checkbox = document.getElementById('warning-understood-checkbox');
             const dismissBtn = document.getElementById('warning-dismiss-btn');
-            const grid = document.getElementById('projects-grid');
+            if (checkbox) checkbox.checked = false;
+            if (dismissBtn) dismissBtn.disabled = true;
+            document.getElementById('warning-overlay').classList.add('active');
+            hubContainer.style.display = 'none';
+            authOverlay.style.display = 'none';
+            pauseBgForOverlay();
+        }
 
-            if (!warnScreen || !warnMsg || !checkbox || !dismissBtn || !grid) return;
+        function hideWarningScreen() {
+            document.getElementById('warning-overlay').classList.remove('active');
+        }
 
-            if (warningInfo && warningInfo.active) {
-                document.body.classList.add('warning-locked');
-                warnMsg.innerText = warningInfo.message;
-                checkbox.checked = false;
-                dismissBtn.disabled = true;
-                warnScreen.classList.add('active');
-                grid.style.display = 'none';
-                const activeTabBtn = document.querySelector('.tab-btn.active');
-                if (activeTabBtn && activeTabBtn.dataset.tab !== 'portal' && !isProfileMode) {
-                    switchTab('portal');
+        function showNoticeScreen(username, noticeInfo) {
+            hideBanScreen();
+            hideWarningScreen();
+            document.getElementById('notice-username-label').innerText = username;
+            document.getElementById('user-notice-message').innerText = noticeInfo.message || 'Please review this notice from an admin.';
+            document.getElementById('notice-overlay').classList.add('active');
+            hubContainer.style.display = 'none';
+            authOverlay.style.display = 'none';
+            pauseBgForOverlay();
+        }
+
+        function hideNoticeScreen() {
+            document.getElementById('notice-overlay').classList.remove('active');
+        }
+
+        function enterAuthenticatedPortal(userData) {
+            isAuthenticated = true;
+            isAdmin = userData.admin === true || userData.admin === "true";
+            userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
+            userLandingPage = userData.landingPage || "view";
+
+            localStorage.setItem('flairs_hub_user', currentUser);
+            localStorage.setItem('flairs_hub_pin', currentPin);
+
+            authOverlay.style.display = 'none';
+            hubContainer.style.display = 'flex';
+            userBadge.innerText = `User: ${currentUser}${isAdmin ? ' (Admin)' : ''}`;
+
+            adminTabBar.style.display = 'flex';
+            document.getElementById('managementTabBtn').style.display = isAdmin ? 'inline-block' : 'none';
+            if (isAdmin) listenUserManagementData();
+
+            setupBackgroundMedia();
+            renderProjects();
+            loadBlogContent();
+            initCalendarModule();
+            editBlogButton.style.display = isAdmin ? 'inline-block' : 'none';
+            calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
+            setCalendarMode(userCanEdit && userLandingPage === "edit");
+        }
+
+        function applyUserModerationState(username, userData, loginSource = null) {
+            if (!username || !userData || isProfileMode) return;
+            const banInfo = normalizeBanData(userData.ban);
+            const warningInfo = normalizeWarningData(userData.warning);
+            const noticeInfo = normalizeNoticeData(userData.notice);
+
+            currentUserBan = banInfo;
+            currentUserWarning = warningInfo;
+            currentUserNotice = noticeInfo;
+
+            if (banInfo) {
+                isAuthenticated = false;
+                showBanScreen(username, banInfo);
+                return;
+            }
+            if (warningInfo) {
+                isAuthenticated = false;
+                showWarningScreen(username, warningInfo);
+                return;
+            }
+            if (noticeInfo) {
+                isAuthenticated = false;
+                showNoticeScreen(username, noticeInfo);
+                return;
+            }
+
+            hideBanScreen();
+            hideWarningScreen();
+            hideNoticeScreen();
+            const wasAlreadyAuth = isAuthenticated;
+            enterAuthenticatedPortal(userData);
+
+            if (!wasAlreadyAuth && loginSource) {
+                if (loginSource === 'session') {
+                    showLoginToast(`Logged in as <b>${currentUser}</b> remembered from previous session`);
+                } else if (loginSource === 'link') {
+                    showLoginToast(`Automaticly logged in as <b>${currentUser}</b> via link`);
+                } else if (loginSource === 'manual') {
+                    showLoginToast(`Successfully logged in as <b>${currentUser}</b>`);
                 }
-            } else {
-                document.body.classList.remove('warning-locked');
-                warnScreen.classList.remove('active');
-                grid.style.display = '';
             }
         }
 
@@ -3432,11 +3595,33 @@
             if (!checkbox || !checkbox.checked || !currentUser) return;
             database.ref(`users/${currentUser}/warning`).remove()
                 .then(() => {
-                    applyUserWarningState(null);
+                    currentUserWarning = null;
+                    hideWarningScreen();
+                    const latestUser = calUsersDataMap[currentUser];
+                    if (latestUser) {
+                        applyUserModerationState(currentUser, latestUser, 'manual');
+                    }
                     showLoginToast('Warning dismissed');
                 })
                 .catch(() => {
                     showLoginToast('Failed to dismiss warning', 'negative');
+                });
+        }
+
+        function dismissUserNotice() {
+            if (!currentUser) return;
+            database.ref(`users/${currentUser}/notice`).remove()
+                .then(() => {
+                    currentUserNotice = null;
+                    hideNoticeScreen();
+                    const latestUser = calUsersDataMap[currentUser];
+                    if (latestUser) {
+                        applyUserModerationState(currentUser, latestUser, 'manual');
+                    }
+                    showLoginToast('Notice dismissed');
+                })
+                .catch(() => {
+                    showLoginToast('Failed to dismiss notice', 'negative');
                 });
         }
 
@@ -3560,6 +3745,37 @@
                 .catch(() => showLoginToast(`Failed to clear warning for '${username}'`, 'negative'));
         }
 
+        function noticeUser(username) {
+            closeModerationDropdown();
+            const existing = normalizeNoticeData((calUsersDataMap[username] || {}).notice);
+            openModerationPromptModal({
+                title: `Send Notice to '${username}'`,
+                subtitle: 'Shown on login until dismissed with the dismiss button.',
+                label: 'Notice message',
+                initialValue: existing ? existing.message : '',
+                onConfirm: (message) => {
+                    if (!message) {
+                        showLoginToast('Notice message cannot be empty', 'negative');
+                        return;
+                    }
+                    database.ref(`users/${username}/notice`).set({
+                        message,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Notice sent to <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to send notice to '${username}'`, 'negative'));
+                }
+            });
+        }
+
+        function clearUserNotice(username) {
+            closeModerationDropdown();
+            database.ref(`users/${username}/notice`).remove()
+                .then(() => showLoginToast(`Cleared notice for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to clear notice for '${username}'`, 'negative'));
+        }
+
         function banUser(username) {
             closeModerationDropdown();
             const existing = normalizeBanData((calUsersDataMap[username] || {}).ban);
@@ -3632,6 +3848,7 @@
                         const landingVal = userObj.landingPage || "view";
                         const safePin = String(userObj.pin ?? "");
                         const initialUrl = buildPortalLoginUrl(u, safePin);
+                        const noticeInfo = normalizeNoticeData(userObj.notice);
                         const warnInfo = normalizeWarningData(userObj.warning);
                         const banInfo = normalizeBanData(userObj.ban);
 
@@ -3641,6 +3858,7 @@
                         });
 
                         const statusBadges = [
+                            noticeInfo ? `<span class="mod-status-pill noticed" title="${noticeInfo.message.replace(/"/g, '&quot;')}">Noticed</span>` : '',
                             warnInfo ? `<span class="mod-status-pill warned" title="${warnInfo.message.replace(/"/g, '&quot;')}">Warned</span>` : '',
                             banInfo ? `<span class="mod-status-pill banned" title="${banInfo.reason.replace(/"/g, '&quot;')}">Banned</span>` : ''
                         ].join('');
@@ -3673,6 +3891,8 @@
                                 <div class="mod-dropdown">
                                     <button type="button" class="mod-action-btn" onclick="toggleModerationDropdown(event, '${u}')">Moderation actions ▾</button>
                                     <div class="mod-dropdown-menu" id="mod-menu-${u}">
+                                        <button type="button" class="mod-menu-item" onclick="noticeUser('${u}')">📩 Send Notice</button>
+                                        ${noticeInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserNotice('${u}')">✅ Clear Notice</button>` : ''}
                                         <button type="button" class="mod-menu-item" onclick="warnUser('${u}')">⚠️ Warn User</button>
                                         ${warnInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserWarning('${u}')">✅ Clear Warning</button>` : ''}
                                         ${banInfo
@@ -3779,6 +3999,39 @@
             });
         }
     </script>
+
+    <!-- WARNING SCREEN OVERLAY -->
+    <div id="warning-overlay">
+        <div class="warning-card">
+            <div class="warning-eyebrow">Account Warning</div>
+            <h2>Your User Is Flagged</h2>
+            <p>Account (<b id="warning-username-label"></b>) has a warning that must be acknowledged before continuing.</p>
+            <div class="warning-reason-label">Warning Message</div>
+            <div class="warning-message-box" id="user-warning-message"></div>
+            <label class="warning-ack-label">
+                <input type="checkbox" id="warning-understood-checkbox" onchange="updateWarningDismissState()">
+                <span>understood</span>
+            </label>
+            <div class="warning-actions">
+                <button type="button" class="logout-btn" onclick="handleLogout()">Logout</button>
+                <button type="button" class="warning-dismiss-btn" id="warning-dismiss-btn" disabled onclick="dismissUserWarning()">dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN NOTICE OVERLAY -->
+    <div id="notice-overlay">
+        <div class="notice-card">
+            <div class="notice-eyebrow">Admin Notice</div>
+            <h2>Account Notice</h2>
+            <p>A message for account (<b id="notice-username-label"></b>) regarding recent activity or actions.</p>
+            <div class="notice-message-label">Notice</div>
+            <div class="notice-message-box" id="user-notice-message"></div>
+            <div class="notice-actions">
+                <button type="button" class="notice-dismiss-btn" id="notice-dismiss-btn" onclick="dismissUserNotice()">dismiss</button>
+            </div>
+        </div>
+    </div>
 
     <!-- BAN SCREEN OVERLAY -->
     <div id="ban-overlay">
