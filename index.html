@@ -47,6 +47,35 @@
             padding: 20px 10px;
         }
 
+        body.is-profile-embed {
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            padding: 8px;
+            background: transparent;
+        }
+
+        body.is-profile-embed #hub-container {
+            display: flex !important;
+            max-width: 100%;
+            height: 100%;
+            gap: 8px;
+        }
+
+        body.is-profile-embed .tab-content-viewport,
+        body.is-profile-embed #tab-calendar {
+            height: 100%;
+            display: flex !important;
+            flex: 1;
+            min-height: 0;
+        }
+
+        body.is-profile-embed .calendar-container {
+            height: 100%;
+            min-height: 0;
+            flex: 1;
+        }
+
         /* --- BACKGROUND MEDIA LAYERS --- */
         #bg-image-layer {
             position: fixed;
@@ -323,7 +352,7 @@
         .tab-content {
             display: none;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
             width: 100%;
         }
 
@@ -568,17 +597,9 @@
             margin: 14px 0 6px;
         }
 
-        .blog-post-content h4 {
-            font-size: 1.2rem;
-        }
-
-        .blog-post-content h5 {
-            font-size: 1.1rem;
-        }
-
-        .blog-post-content h6 {
-            font-size: 1.05rem;
-        }
+        .blog-post-content h4 { font-size: 1.2rem; }
+        .blog-post-content h5 { font-size: 1.1rem; }
+        .blog-post-content h6 { font-size: 1.05rem; }
 
         .blog-post-content strong {
             color: var(--accent-pink);
@@ -597,9 +618,7 @@
             color: #fff;
         }
 
-        .blog-post-content del {
-            opacity: 0.7;
-        }
+        .blog-post-content del { opacity: 0.7; }
 
         .blog-post-content pre {
             background: #2f2f3a;
@@ -649,9 +668,7 @@
             margin-top: 16px;
         }
 
-        .blog-editor.open {
-            display: flex;
-        }
+        .blog-editor.open { display: flex; }
 
         .blog-editor input,
         .blog-editor textarea {
@@ -664,9 +681,7 @@
             resize: vertical;
         }
 
-        .blog-editor textarea {
-            min-height: 110px;
-        }
+        .blog-editor textarea { min-height: 110px; }
 
         .blog-editor-post {
             background: rgba(255, 250, 250, 0.9);
@@ -678,13 +693,8 @@
             gap: 8px;
         }
 
-        .blog-post-editor {
-            margin-top: 18px;
-        }
-
-        .blog-post.editor-open {
-            border-left-width: 6px;
-        }
+        .blog-post-editor { margin-top: 18px; }
+        .blog-post.editor-open { border-left-width: 6px; }
 
         .blog-editor-post-header {
             display: flex;
@@ -703,13 +713,8 @@
             padding: 10px;
         }
 
-        .blog-format-help code {
-            color: var(--text-main);
-        }
-
-        .blog-post-tags {
-            width: 100%;
-        }
+        .blog-format-help code { color: var(--text-main); }
+        .blog-post-tags { width: 100%; }
 
         .blog-post-public-field {
             display: flex;
@@ -718,9 +723,7 @@
             font-size: 0.85rem;
         }
 
-        .blog-post-public-field input {
-            width: auto;
-        }
+        .blog-post-public-field input { width: auto; }
 
         .blog-editor-actions {
             display: flex;
@@ -733,9 +736,7 @@
             margin-bottom: 4px;
         }
 
-        .blog-editor-top-actions.visible {
-            display: flex;
-        }
+        .blog-editor-top-actions.visible { display: flex; }
 
         #floating-blog-save {
             position: fixed;
@@ -768,10 +769,353 @@
         }
 
         @media (max-width: 700px) {
-            #floating-blog-save {
-                right: 14px;
-            }
+            #floating-blog-save { right: 14px; }
         }
+
+        /* --- NATIVE HUB CALENDAR TAB STYLES --- */
+        .cal-nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--light-pink);
+            padding: 10px 14px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(255, 133, 162, 0.08);
+            flex-wrap: wrap;
+            gap: 10px;
+            user-select: none;
+        }
+
+        .cal-nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cal-nav-bar input[type="date"] {
+            padding: 6px 10px;
+            border: 1px solid var(--light-pink);
+            border-radius: 10px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+
+        .week-display {
+            font-weight: bold;
+            color: var(--accent-pink);
+            font-size: 0.92rem;
+        }
+
+        .cal-segmented {
+            display: inline-flex;
+            background: var(--bg-color);
+            border: 1px solid var(--light-pink);
+            border-radius: 20px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .cal-seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cal-seg-btn.active {
+            background: var(--accent-pink);
+            color: #ffffff;
+        }
+
+        .filter-bar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--light-pink);
+            padding: 10px 14px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(255, 133, 162, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            user-select: none;
+        }
+
+        .filter-bar-title {
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: var(--accent-pink);
+        }
+
+        .filter-users-list {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-user-item {
+            font-size: 0.78rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            background: #fff;
+            padding: 3px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--light-pink);
+        }
+
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 52px repeat(7, 1fr);
+            grid-template-rows: 28px 1fr;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--light-pink);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 133, 162, 0.08);
+            overflow: hidden;
+            position: relative;
+            height: 620px;
+            min-height: 520px;
+            user-select: none;
+        }
+
+        .day-header, .time-header {
+            background: var(--light-pink);
+            color: var(--accent-pink);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            border-bottom: 1px solid var(--light-pink);
+        }
+
+        .day-header.current-day-header {
+            background-color: var(--accent-pink);
+            color: white;
+        }
+
+        .time-column {
+            display: grid;
+            grid-template-rows: repeat(24, 1fr);
+            height: 100%;
+        }
+
+        .time-slot-label {
+            font-size: 0.65rem;
+            color: var(--sub-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #fceef1;
+            border-right: 1px solid var(--light-pink);
+            line-height: 1;
+        }
+
+        .time-slot-label.current-hour-label {
+            background-color: var(--light-pink);
+            color: var(--now-highlight);
+            font-weight: bold;
+        }
+
+        .day-column {
+            display: grid;
+            grid-template-rows: repeat(24, 1fr);
+            position: relative;
+            border-right: 1px solid #fceef1;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .day-column:last-child { border-right: none; }
+
+        .hour-cell {
+            border-bottom: 1px solid #fceef1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hour-cell.selecting {
+            background-color: var(--light-pink);
+            opacity: 0.6;
+        }
+
+        .hour-cell.current-local-time-cell {
+            background-color: rgba(255, 51, 102, 0.08) !important;
+            box-shadow: inset 0 0 0 2px var(--now-highlight);
+        }
+
+        .event-block {
+            position: absolute;
+            border-radius: 4px;
+            color: white;
+            font-size: 0.68rem;
+            font-weight: bold;
+            padding: 2px 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            z-index: 3 !important;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            word-break: break-word;
+            line-height: 1.15;
+        }
+
+        .event-block.read-only-block {
+            cursor: default !important;
+        }
+
+        .overflow-block {
+            background-color: #4a4a4a !important;
+            color: #ffffff;
+            border: 1px solid #333;
+        }
+
+        .view-free {
+            background-color: var(--accent-teal) !important;
+            opacity: 0.85;
+            color: white;
+            z-index: 1 !important;
+            cursor: default;
+        }
+
+        .view-busy {
+            background-color: #ff9f1c !important;
+            opacity: 0.85;
+            color: white;
+            z-index: 1 !important;
+            cursor: default;
+        }
+
+        .day-column.heatmap-hover-column::before,
+        .day-column.heatmap-hover-column::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            border-left: 1px dotted rgba(90, 90, 90, 0.5);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .day-column.heatmap-hover-column::before { left: 0; }
+        .day-column.heatmap-hover-column::after { right: 0; }
+
+        .calendar-container.heatmap-hover::after {
+            content: "";
+            position: absolute;
+            top: calc(28px + var(--heatmap-hover-top));
+            left: 52px;
+            right: 0;
+            height: var(--heatmap-hover-row-height);
+            border-top: 1px dotted rgba(90, 90, 90, 0.5);
+            border-bottom: 1px dotted rgba(90, 90, 90, 0.5);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .cal-debug-footer {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px dashed var(--light-pink);
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #666;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2600;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--accent-pink);
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            color: var(--sub-text);
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            padding: 6px 8px;
+            border: 1px solid var(--light-pink);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .btn-cancel {
+            background: #ccc;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .overflow-list-item {
+            padding: 8px;
+            border-bottom: 1px solid var(--light-pink);
+            font-size: 0.82rem;
+        }
+
+        .overflow-list-item:last-child { border-bottom: none; }
 
         /* --- PROJECT GRID --- */
         .projects-grid {
@@ -843,9 +1187,7 @@
             transition: opacity 0.2s;
         }
 
-        .project-card:hover .launch-btn {
-            opacity: 0.9;
-        }
+        .project-card:hover .launch-btn { opacity: 0.9; }
 
         /* --- MANAGEMENT PANEL STYLES --- */
         .section-header {
@@ -884,9 +1226,7 @@
             font-size: 0.85em;
         }
 
-        .user-table th {
-            color: var(--accent-pink);
-        }
+        .user-table th { color: var(--accent-pink); }
 
         .link-input-group {
             display: flex;
@@ -956,7 +1296,7 @@
 
     <!-- MAIN HUB DASHBOARD -->
     <div id="hub-container">
-        <div class="hub-header">
+        <div class="hub-header" id="hubHeader">
             <div class="hub-title">
                 <h1>Project Portal</h1>
                 <p>Select a project below to launch with your credentials auto-applied.</p>
@@ -967,10 +1307,11 @@
             </div>
         </div>
 
-        <!-- TAB NAVIGATION (Admin Only) -->
+        <!-- TAB NAVIGATION -->
         <div class="tab-bar" id="admin-tab-bar" style="display: none;">
             <button class="tab-btn active" data-tab="portal" onclick="switchTab('portal')">Projects Portal</button>
             <button class="tab-btn" data-tab="content" onclick="switchTab('content')">Content</button>
+            <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">Calendar</button>
             <button class="tab-btn" id="managementTabBtn" data-tab="management" onclick="switchTab('management')">Management Panel</button>
         </div>
 
@@ -1047,52 +1388,183 @@
                 </div>
             </div>
 
-            <!-- TAB 3: MANAGEMENT PANEL -->
+            <!-- TAB 3: CALENDAR -->
+            <div class="tab-content" id="tab-calendar">
+                <div class="cal-nav-bar" id="calNavBar">
+                    <div class="cal-nav-controls">
+                        <button class="btn" id="prevWeekBtn">◄ Prev Week</button>
+                        <button class="btn" id="nextWeekBtn">Next Week ►</button>
+                        <input type="date" id="calDatePicker">
+                    </div>
+
+                    <span class="week-display" id="weekDisplayLabel"></span>
+
+                    <div class="cal-segmented" id="calModeSegmented" style="display: none;">
+                        <button type="button" class="cal-seg-btn active" id="segViewBtn" onclick="setCalendarMode(false)">View</button>
+                        <button type="button" class="cal-seg-btn" id="segEditBtn" onclick="setCalendarMode(true)">Edit</button>
+                    </div>
+                </div>
+
+                <div class="filter-bar" id="viewModeFilterBar">
+                    <span class="filter-bar-title">Include Users:</span>
+                    <div class="filter-users-list" id="filterUsersList"></div>
+                    <div style="margin-left: auto; display: flex; gap: 6px;">
+                        <button class="btn" style="padding: 4px 10px; font-size: 0.72rem;" onclick="setAllUserFilters(true)">Select All</button>
+                        <button class="btn" style="padding: 4px 10px; font-size: 0.72rem; background: #6c757d;" onclick="setAllUserFilters(false)">Clear All</button>
+                    </div>
+                </div>
+
+                <div class="calendar-container" id="calendarContainer">
+                    <div class="time-header"></div>
+                    <div class="day-header" id="dh-0">Mon</div>
+                    <div class="day-header" id="dh-1">Tue</div>
+                    <div class="day-header" id="dh-2">Wed</div>
+                    <div class="day-header" id="dh-3">Thu</div>
+                    <div class="day-header" id="dh-4">Fri</div>
+                    <div class="day-header" id="dh-5">Sat</div>
+                    <div class="day-header" id="dh-6">Sun</div>
+
+                    <div class="time-column" id="timeColumn"></div>
+
+                    <div class="day-column" data-day="0" id="day-0"></div>
+                    <div class="day-column" data-day="1" id="day-1"></div>
+                    <div class="day-column" data-day="2" id="day-2"></div>
+                    <div class="day-column" data-day="3" id="day-3"></div>
+                    <div class="day-column" data-day="4" id="day-4"></div>
+                    <div class="day-column" data-day="5" id="day-5"></div>
+                    <div class="day-column" data-day="6" id="day-6"></div>
+                </div>
+
+                <div class="cal-debug-footer" id="calDebugFooter">
+                    🛠️ <b>DEBUG INFO:</b> <span id="calDebugText">Detecting system parameters...</span>
+                </div>
+            </div>
+
+            <!-- TAB 4: MANAGEMENT PANEL -->
             <div class="tab-content" id="tab-management">
-            <h2 class="section-header">Calendar Settings & Management</h2>
+                <h2 class="section-header">Calendar Settings & Management</h2>
 
-            <div class="admin-box">
-                <h3>Add New User</h3>
-                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                    <input type="text" id="newUsername" placeholder="Username">
-                    <input type="password" id="newPin" placeholder="4-Digit PIN" maxlength="4" style="width: 100px;">
-                    <label style="font-size:0.85em;">
-                        <input type="checkbox" id="newCanEdit" checked onchange="updateNewUserLandingOptions()"> Can Edit?
-                    </label>
-                    <label style="font-size:0.85em;">
-                        <input type="checkbox" id="newIsAdmin" onchange="updateNewUserLandingOptions()"> Admin Access?
-                    </label>
-                    <select id="newLandingPage">
-                        <option value="view">View page</option>
-                        <option value="edit">Edit page</option>
-                        <option value="users" disabled>User management</option>
-                    </select>
-                    <button class="btn" onclick="createNewUser()">Add User</button>
+                <div class="admin-box">
+                    <h3>Add New User</h3>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <input type="text" id="newUsername" placeholder="Username">
+                        <input type="password" id="newPin" placeholder="4-Digit PIN" maxlength="4" style="width: 100px;">
+                        <label style="font-size:0.85em;">
+                            <input type="checkbox" id="newCanEdit" checked onchange="updateNewUserLandingOptions()"> Can Edit?
+                        </label>
+                        <label style="font-size:0.85em;">
+                            <input type="checkbox" id="newIsAdmin" onchange="updateNewUserLandingOptions()"> Admin Access?
+                        </label>
+                        <select id="newLandingPage">
+                            <option value="view">View page</option>
+                            <option value="edit">Edit page</option>
+                            <option value="users" disabled>User management</option>
+                        </select>
+                        <button class="btn" onclick="createNewUser()">Add User</button>
+                    </div>
+                    <span id="addUserStatus" style="font-size: 0.8em; color: var(--accent-pink); margin-top: 8px; display: block;"></span>
                 </div>
-                <span id="addUserStatus" style="font-size: 0.8em; color: var(--accent-pink); margin-top: 8px; display: block;"></span>
-            </div>
 
-            <div class="admin-box">
-                <h3>Existing Accounts</h3>
-                <div style="overflow-x: auto;">
-                    <table class="user-table">
-                        <thead>
-                            <tr>
-                                <th>Username</th>
-                                <th>PIN</th>
-                                <th>Role</th>
-                                <th>Can Edit?</th>
-                                <th>Landing Page</th>
-                                <th>Goto Subpage</th>
-                                <th>Direct Link</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="userTableBody">
-                        </tbody>
-                    </table>
+                <div class="admin-box">
+                    <h3>Existing Accounts</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="user-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>PIN</th>
+                                    <th>Role</th>
+                                    <th>Can Edit?</th>
+                                    <th>Landing Page</th>
+                                    <th>Goto Subpage</th>
+                                    <th>Direct Link</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- CALENDAR MODALS -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">Add Block</h3>
+            <input type="hidden" id="modalEventId">
+            <input type="hidden" id="modalSeriesId">
+            <div class="form-group">
+                <label>Day</label>
+                <select id="eventDay">
+                    <option value="0">Monday</option>
+                    <option value="1">Tuesday</option>
+                    <option value="2">Wednesday</option>
+                    <option value="3">Thursday</option>
+                    <option value="4">Friday</option>
+                    <option value="5">Saturday</option>
+                    <option value="6">Sunday</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Reason</label>
+                <input type="text" id="eventReason" placeholder="e.g. School, Work, Sleep">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex:1;">
+                    <label>Start Time</label>
+                    <input type="time" id="eventStartTime" value="09:00">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>End Time</label>
+                    <input type="time" id="eventEndTime" value="10:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Repeat</label>
+                <select id="eventRepeat">
+                    <option value="none">Does not repeat</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="annually">Annually</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Repeat Until Date (Optional)</label>
+                <input type="date" id="eventUntilDate">
+            </div>
+            <div class="form-group">
+                <label>Block Color</label>
+                <input type="color" id="eventColor" value="#ff85a2">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeCalModal()">Cancel</button>
+                <button class="btn-danger" id="deleteCalBtn" style="display:none;" onclick="promptCalDelete()">Delete</button>
+                <button class="btn" id="saveEventBtn" onclick="saveCalendarEvent()">Save Block</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="overflowModal">
+        <div class="modal-box">
+            <h3>Overlapping Events</h3>
+            <div id="overflowList" style="max-height:220px; overflow-y:auto; margin-bottom:12px;"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeOverflowModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <h3>Delete Repeating Block</h3>
+            <p style="font-size:0.85rem; color:var(--text-main);">How would you like to delete this repeating event?</p>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+                <button class="btn-danger" onclick="confirmCalDelete('single')">Delete only this block</button>
+                <button class="btn-danger" onclick="confirmCalDelete('future')">Delete this and all future blocks</button>
+                <button class="btn-danger" onclick="confirmCalDelete('all')">Delete all blocks in series</button>
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
             </div>
         </div>
     </div>
@@ -1109,8 +1581,8 @@
             },
             {
                 id: "Avanability-Calander",
-                title: "Avanability Calander",
-                description: "let others know when they can play with you",
+                title: "LEGACY Calander",
+                description: "let others know when they can play with you [decapricated] this will be removed soon!",
                 image: "./images/AvanabilityCalander.png",
                 url: "https://flairdiva.github.io/portifolio/calander"
             },
@@ -1123,15 +1595,13 @@
             }
         ];
 
-        // Subpages inside ./Goto/ directory
         const GOTO_SUBPAGES = [
             "FlairsWardrobe",
             "calander"
         ];
 
-        // --- BACKGROUND CONFIGURATION ---
         const BACKGROUND_CONFIG = {
-            type: "video", 
+            type: "video",
             imageSrc: "./background.png",
             videoSrc: "./background.mp4"
         };
@@ -1151,15 +1621,33 @@
         let currentPin = "";
         let isAuthenticated = false;
         let isAdmin = false;
+        let userCanEdit = true;
+        let userLandingPage = "view";
+        let isProfileMode = false;
+        let profileTargetUser = null;
         let pendingTabName = null;
         let blogPostsData = {};
         let selectedBlogTag = 'all';
         let blogPresetsData = {};
 
+        // Calendar State
+        let calIsEditMode = false;
+        let calEventsData = [];
+        let calUsersList = [];
+        let calUsersDataMap = {};
+        let calActiveUserFilters = {};
+        let calCurrentMonday = getMonday(new Date());
+        let calIsDragging = false;
+        let calDragStartHour = null;
+        let calDragEndHour = null;
+        let calDragDay = null;
+        let calInitialized = false;
+
         // DOM Elements
         const authOverlay = document.getElementById('auth-overlay');
         const authError = document.getElementById('auth-error');
         const hubContainer = document.getElementById('hub-container');
+        const hubHeader = document.getElementById('hubHeader');
         const userBadge = document.getElementById('user-badge');
         const projectsGrid = document.getElementById('projects-grid');
         const adminTabBar = document.getElementById('admin-tab-bar');
@@ -1170,15 +1658,27 @@
         const blogImageLightbox = document.getElementById('blog-image-lightbox');
         const blogLightboxImage = document.getElementById('blog-lightbox-image');
         const floatingBlogSave = document.getElementById('floating-blog-save');
+        const calNavBar = document.getElementById('calNavBar');
+        const calModeSegmented = document.getElementById('calModeSegmented');
+        const segViewBtn = document.getElementById('segViewBtn');
+        const segEditBtn = document.getElementById('segEditBtn');
+        const calendarContainer = document.getElementById('calendarContainer');
+        const viewModeFilterBar = document.getElementById('viewModeFilterBar');
+        const calDebugFooter = document.getElementById('calDebugFooter');
 
         // Setup background media source
         function setupBackgroundMedia() {
+            if (isProfileMode) {
+                bgVideoLayer.pause();
+                bgVideoLayer.style.display = "none";
+                bgImageLayer.style.display = "none";
+                return;
+            }
             if (BACKGROUND_CONFIG.type === "video" && BACKGROUND_CONFIG.videoSrc) {
                 bgVideoLayer.src = BACKGROUND_CONFIG.videoSrc;
                 bgVideoLayer.style.display = "block";
                 bgImageLayer.style.display = "none";
                 bgVideoLayer.muted = false;
-                
                 const playPromise = bgVideoLayer.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(err => {
@@ -1193,7 +1693,7 @@
 
         function setupUserInteractionHandler() {
             const startMedia = () => {
-                if (!isAuthenticated) return;
+                if (!isAuthenticated || isProfileMode) return;
                 if (BACKGROUND_CONFIG.type === "video" && bgVideoLayer.paused) {
                     bgVideoLayer.muted = false;
                     bgVideoLayer.play().then(() => removeListeners()).catch(err => console.error(err));
@@ -1201,13 +1701,11 @@
                     removeListeners();
                 }
             };
-
             function removeListeners() {
                 window.removeEventListener('click', startMedia);
                 window.removeEventListener('keydown', startMedia);
                 window.removeEventListener('touchstart', startMedia);
             }
-
             window.addEventListener('click', startMedia, { once: false });
             window.addEventListener('keydown', startMedia, { once: false });
             window.addEventListener('touchstart', startMedia, { once: false });
@@ -1223,6 +1721,7 @@
 
         // --- SHOW TOAST POPUP ---
         function showLoginToast(message, variant = 'positive') {
+            if (isProfileMode) return;
             const isNegative = variant === 'negative';
             const existingToasts = [...loginToast.children];
             const previousPositions = new Map(
@@ -1230,16 +1729,12 @@
             );
             const toast = document.createElement('div');
             toast.className = `toast-notification${isNegative ? ' negative' : ''}`;
-            toast.innerHTML = `
-                <span class="toast-icon">${isNegative ? '❌' : '✅'}</span>
-                <span>${message}</span>
-            `;
+            toast.innerHTML = `<span class="toast-icon">${isNegative ? '❌' : '✅'}</span><span>${message}</span>`;
             loginToast.prepend(toast);
 
             existingToasts.forEach(existingToast => {
                 const movement = previousPositions.get(existingToast) - existingToast.getBoundingClientRect().top;
                 if (!movement) return;
-
                 existingToast.style.transition = 'none';
                 existingToast.style.transform = `translateY(${movement}px)`;
                 requestAnimationFrame(() => {
@@ -1257,7 +1752,8 @@
 
         // --- TAB SWITCHING ---
         function switchTab(tabName) {
-            const tabOrder = ['management', 'content', 'portal'];
+            if (isProfileMode) tabName = 'calendar';
+            const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
             if (tabName === 'management' && !isAdmin) return;
 
@@ -1269,11 +1765,11 @@
 
             const currentTab = viewport.querySelector('.tab-content.active');
             const nextTab = document.getElementById(`tab-${tabName}`);
-
             if (!currentTab || currentTab === nextTab) return;
 
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
 
             const currentTabName = currentTab.id.replace('tab-', '');
             const movingLeft = tabOrder.indexOf(tabName) < tabOrder.indexOf(currentTabName);
@@ -1302,6 +1798,11 @@
                 delete viewport.dataset.animating;
                 updateFloatingBlogSave();
 
+                if (tabName === 'calendar') {
+                    highlightCurrentTimeSlot();
+                    renderCalEvents();
+                }
+
                 const queuedTabName = pendingTabName;
                 pendingTabName = null;
                 if (queuedTabName && queuedTabName !== tabName) {
@@ -1310,9 +1811,45 @@
             }, 500);
         }
 
+        function activateProfileEmbedMode(profileName, allowSelectionParam) {
+            isProfileMode = true;
+            profileTargetUser = (profileName || '').trim().toLowerCase();
+            userCanEdit = false;
+            calIsEditMode = false;
+
+            document.body.classList.add('is-profile-embed');
+            if (authOverlay) authOverlay.remove();
+            if (hubHeader) hubHeader.remove();
+            if (adminTabBar) adminTabBar.remove();
+            if (editBlogButton) editBlogButton.remove();
+            if (floatingBlogSave) floatingBlogSave.remove();
+            if (calDebugFooter) calDebugFooter.remove();
+            if (calModeSegmented) calModeSegmented.remove();
+            if (viewModeFilterBar) viewModeFilterBar.remove();
+
+            if (allowSelectionParam === 'false' && calNavBar) {
+                calNavBar.remove();
+            }
+
+            document.getElementById('tab-portal').className = 'tab-content';
+            document.getElementById('tab-content').className = 'tab-content';
+            document.getElementById('tab-management').className = 'tab-content';
+            document.getElementById('tab-calendar').className = 'tab-content active';
+            hubContainer.style.display = 'flex';
+
+            setupBackgroundMedia();
+            initCalendarModule();
+        }
+
         // --- AUTO-LOGIN INITIALIZATION ---
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.has('profile')) {
+                activateProfileEmbedMode(urlParams.get('profile'), urlParams.get('allowselection'));
+                return;
+            }
+
             const userParam = urlParams.get('user') || urlParams.get('flair');
             const pinParam = urlParams.get('pin');
             const wasRedirectedFromLoginRequiredPage = sessionStorage.getItem('flairs_login_redirect_notice') === 'true';
@@ -1331,7 +1868,6 @@
 
             const savedUser = localStorage.getItem('flairs_hub_user');
             const savedPin = localStorage.getItem('flairs_hub_pin');
-
             if (savedUser && savedPin) {
                 document.getElementById('username').value = savedUser;
                 document.getElementById('pin').value = savedPin;
@@ -1341,6 +1877,7 @@
 
         // --- AUTHENTICATION ---
         async function handleLogin(loginSource = 'manual', providedUser, providedPin) {
+            if (isProfileMode) return;
             const usernameInput = (providedUser || document.getElementById('username').value).trim().toLowerCase();
             const pinInput = (providedPin || document.getElementById('pin').value).trim();
 
@@ -1365,11 +1902,12 @@
                     return;
                 }
 
-                // Authentication Success
                 isAuthenticated = true;
                 currentUser = usernameInput;
                 currentPin = pinInput;
                 isAdmin = userData.admin === true || userData.admin === "true";
+                userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
+                userLandingPage = userData.landingPage || "view";
 
                 localStorage.setItem('flairs_hub_user', currentUser);
                 localStorage.setItem('flairs_hub_pin', currentPin);
@@ -1378,21 +1916,18 @@
                 hubContainer.style.display = 'flex';
                 userBadge.innerText = `User: ${currentUser}${isAdmin ? ' (Admin)' : ''}`;
 
-                if (isAdmin) {
-                    adminTabBar.style.display = 'flex';
-                    document.getElementById('managementTabBtn').style.display = 'inline-block';
-                    listenUserManagementData();
-                } else {
-                    adminTabBar.style.display = 'flex';
-                    document.getElementById('managementTabBtn').style.display = 'none';
-                }
+                adminTabBar.style.display = 'flex';
+                document.getElementById('managementTabBtn').style.display = isAdmin ? 'inline-block' : 'none';
+                if (isAdmin) listenUserManagementData();
 
                 setupBackgroundMedia();
                 renderProjects();
                 loadBlogContent();
+                initCalendarModule();
                 editBlogButton.style.display = isAdmin ? 'inline-block' : 'none';
+                calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
+                setCalendarMode(userCanEdit && userLandingPage === "edit");
 
-                // Trigger Toast according to login method
                 if (loginSource === 'session') {
                     showLoginToast(`Logged in as <b>${currentUser}</b> remembered from previous session`);
                 } else if (loginSource === 'link') {
@@ -1400,7 +1935,6 @@
                 } else if (loginSource === 'manual') {
                     showLoginToast(`Successfully logged in as <b>${currentUser}</b>`);
                 }
-
             } catch (err) {
                 console.error("Database auth error:", err);
                 showAuthError("Authentication error. Check connection.");
@@ -1408,10 +1942,14 @@
         }
 
         function handleLogout() {
+            if (isProfileMode) return;
             showLoginToast(`Successfully logged out of account: <b>${currentUser}</b>`);
             clearStoredCredentials();
             isAuthenticated = false;
             isAdmin = false;
+            userCanEdit = true;
+            userLandingPage = "view";
+            calIsEditMode = false;
             currentUser = "";
             currentPin = "";
 
@@ -1422,6 +1960,7 @@
             authOverlay.style.display = 'flex';
             adminTabBar.style.display = 'none';
             editBlogButton.style.display = 'none';
+            calModeSegmented.style.display = 'none';
             document.getElementById('blog-editor-top-actions').classList.remove('visible');
             document.getElementById('blog-editor-activity').classList.remove('visible');
             floatingBlogSave.classList.remove('visible');
@@ -1441,8 +1980,585 @@
             showLoginToast(msg, 'negative');
         }
 
+        // --- INTEGRATED CALENDAR MODULE ---
+        function initCalendarModule() {
+            if (calInitialized) {
+                renderFilterUserList();
+                renderCalEvents();
+                return;
+            }
+            calInitialized = true;
+
+            const timeCol = document.getElementById("timeColumn");
+            timeCol.innerHTML = "";
+            for (let i = 0; i < 24; i++) {
+                const timeLabel = document.createElement("div");
+                timeLabel.className = "time-slot-label";
+                timeLabel.id = `time-slot-${i}`;
+                timeLabel.innerText = `${String(i).padStart(2, '0')}:00`;
+                timeCol.appendChild(timeLabel);
+            }
+
+            for (let d = 0; d < 7; d++) {
+                const dayCol = document.getElementById(`day-${d}`);
+                dayCol.innerHTML = "";
+                dayCol.addEventListener("mousemove", (event) => updateHeatmapHover(dayCol, event));
+                dayCol.addEventListener("mouseleave", clearHeatmapHover);
+                for (let h = 0; h < 24; h++) {
+                    const cell = document.createElement("div");
+                    cell.className = "hour-cell";
+                    cell.dataset.hour = h;
+                    cell.addEventListener("mousedown", () => handleCalMouseDown(d, h));
+                    cell.addEventListener("mouseenter", () => handleCalMouseEnter(d, h));
+                    cell.addEventListener("mouseup", () => handleCalMouseUp());
+                    dayCol.appendChild(cell);
+                }
+            }
+
+            const prevBtn = document.getElementById("prevWeekBtn");
+            const nextBtn = document.getElementById("nextWeekBtn");
+            const picker = document.getElementById("calDatePicker");
+
+            if (prevBtn) {
+                prevBtn.addEventListener("click", () => {
+                    calCurrentMonday.setDate(calCurrentMonday.getDate() - 7);
+                    updateHeaderDates();
+                    highlightCurrentTimeSlot();
+                    renderCalEvents();
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener("click", () => {
+                    calCurrentMonday.setDate(calCurrentMonday.getDate() + 7);
+                    updateHeaderDates();
+                    highlightCurrentTimeSlot();
+                    renderCalEvents();
+                });
+            }
+
+            if (picker) {
+                picker.addEventListener("change", (e) => {
+                    if (!e.target.value) return;
+                    const [y, m, d] = e.target.value.split('-');
+                    calCurrentMonday = getMonday(new Date(y, m - 1, d));
+                    updateHeaderDates();
+                    highlightCurrentTimeSlot();
+                    renderCalEvents();
+                });
+            }
+
+            if (!isProfileMode) {
+                database.ref('users').on('value', (snapshot) => {
+                    calUsersDataMap = snapshot.exists() ? snapshot.val() : {};
+                    calUsersList = Object.keys(calUsersDataMap);
+                    if (currentUser && calUsersDataMap[currentUser]) {
+                        userCanEdit = calUsersDataMap[currentUser].canEdit !== undefined
+                            ? (calUsersDataMap[currentUser].canEdit === true || calUsersDataMap[currentUser].canEdit === "true")
+                            : true;
+                        calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
+                        if (!userCanEdit && calIsEditMode) {
+                            setCalendarMode(false);
+                        }
+                    }
+                    renderFilterUserList();
+                    renderCalEvents();
+                });
+            }
+
+            database.ref('events').on('value', (snapshot) => {
+                calEventsData = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        calEventsData.push({ id: key, ...data[key] });
+                    });
+                }
+                renderCalEvents();
+            });
+
+            updateHeaderDates();
+            highlightCurrentTimeSlot();
+            updateCalDebugInfo();
+            setInterval(() => {
+                highlightCurrentTimeSlot();
+                updateCalDebugInfo();
+            }, 60000);
+        }
+
+        function isHeatmapMode() {
+            return !isProfileMode && !(calIsEditMode && userCanEdit);
+        }
+
+        function setCalendarMode(editEnabled) {
+            if (isProfileMode) {
+                calIsEditMode = false;
+                return;
+            }
+            calIsEditMode = Boolean(editEnabled && userCanEdit);
+            segViewBtn.classList.toggle("active", !calIsEditMode);
+            segEditBtn.classList.toggle("active", calIsEditMode);
+            renderCalEvents();
+        }
+
+        function updateHeatmapHover(dayColumn, event) {
+            if (!isHeatmapMode()) {
+                clearHeatmapHover();
+                return;
+            }
+            const bounds = dayColumn.getBoundingClientRect();
+            const rowHeight = bounds.height / 24;
+            const hour = Math.min(23, Math.max(0, Math.floor((event.clientY - bounds.top) / rowHeight)));
+            calendarContainer.style.setProperty("--heatmap-hover-top", `${hour * rowHeight}px`);
+            calendarContainer.style.setProperty("--heatmap-hover-row-height", `${rowHeight}px`);
+            calendarContainer.classList.add("heatmap-hover");
+            document.querySelectorAll(".day-column.heatmap-hover-column").forEach(col => col.classList.remove("heatmap-hover-column"));
+            dayColumn.classList.add("heatmap-hover-column");
+        }
+
+        function clearHeatmapHover() {
+            calendarContainer.classList.remove("heatmap-hover");
+            document.querySelectorAll(".day-column.heatmap-hover-column").forEach(col => col.classList.remove("heatmap-hover-column"));
+        }
+
+        function formatTimeStr(hoursVal) {
+            let h = Math.floor(hoursVal);
+            let m = Math.round((hoursVal - h) * 60);
+            if (m === 60) { h++; m = 0; }
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function timeStrToHours(timeStr) {
+            if (!timeStr) return 0;
+            const [h, m] = timeStr.split(':').map(Number);
+            return h + (m || 0) / 60;
+        }
+
+        function getMonday(d) {
+            const date = new Date(d);
+            const day = date.getDay();
+            const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+            const mon = new Date(date.setDate(diff));
+            mon.setHours(0, 0, 0, 0);
+            return mon;
+        }
+
+        function formatDateString(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function updateHeaderDates() {
+            const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+            const sunday = new Date(calCurrentMonday);
+            sunday.setDate(sunday.getDate() + 6);
+            const weekLabel = document.getElementById("weekDisplayLabel");
+            if (weekLabel) {
+                weekLabel.innerText = `${calCurrentMonday.toLocaleDateString()} - ${sunday.toLocaleDateString()}`;
+            }
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(calCurrentMonday);
+                d.setDate(d.getDate() + i);
+                document.getElementById(`dh-${i}`).innerText = `${dayNames[i]} ${d.getDate()}/${d.getMonth() + 1}`;
+            }
+        }
+
+        function highlightCurrentTimeSlot() {
+            document.querySelectorAll('.current-local-time-cell').forEach(el => el.classList.remove('current-local-time-cell'));
+            document.querySelectorAll('.current-hour-label').forEach(el => el.classList.remove('current-hour-label'));
+            document.querySelectorAll('.current-day-header').forEach(el => el.classList.remove('current-day-header'));
+
+            const now = new Date();
+            const currentHour = now.getHours();
+            const hourLabel = document.getElementById(`time-slot-${currentHour}`);
+            if (hourLabel) hourLabel.classList.add('current-hour-label');
+
+            if (getMonday(now).getTime() === calCurrentMonday.getTime()) {
+                const dayIndex = (now.getDay() + 6) % 7;
+                const header = document.getElementById(`dh-${dayIndex}`);
+                if (header) header.classList.add('current-day-header');
+                const cell = document.querySelector(`#day-${dayIndex} [data-hour="${currentHour}"]`);
+                if (cell) cell.classList.add('current-local-time-cell');
+            }
+        }
+
+        function updateCalDebugInfo() {
+            const debugSpan = document.getElementById("calDebugText");
+            if (!debugSpan || isProfileMode) return;
+            try {
+                const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown Timezone";
+                const localTimeString = new Date().toLocaleString([], { hour12: false });
+                debugSpan.innerHTML =
+                    `<b>Timezone:</b> ${timeZone} | <b>Mode:</b> Minute Precision Dynamic Grid Layout | <b>Local Time:</b> ${localTimeString}`;
+            } catch (err) {
+                debugSpan.innerText = "Unable to read system timezone options.";
+            }
+        }
+
+        function renderFilterUserList() {
+            const filterContainer = document.getElementById("filterUsersList");
+            if (!filterContainer || isProfileMode) return;
+            filterContainer.innerHTML = "";
+
+            const filterableUsers = calUsersList.filter(u => {
+                const userInfo = calUsersDataMap[u] || {};
+                const isUserAdmin = userInfo.admin === true || userInfo.admin === "true";
+                const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
+                return isUserEditable && !isUserAdmin;
+            });
+
+            filterableUsers.forEach(u => {
+                if (calActiveUserFilters[u] === undefined) calActiveUserFilters[u] = true;
+                const label = document.createElement("label");
+                label.className = "filter-user-item";
+                label.innerHTML = `<input type="checkbox" ${calActiveUserFilters[u] ? 'checked' : ''} onchange="toggleUserFilter('${u}', this.checked)"><span>${u}</span>`;
+                filterContainer.appendChild(label);
+            });
+        }
+
+        function toggleUserFilter(username, isChecked) {
+            calActiveUserFilters[username] = isChecked;
+            renderCalEvents();
+        }
+
+        function setAllUserFilters(state) {
+            calUsersList.forEach(u => {
+                const userInfo = calUsersDataMap[u] || {};
+                const isUserAdmin = userInfo.admin === true || userInfo.admin === "true";
+                const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
+                if (isUserEditable && !isUserAdmin) calActiveUserFilters[u] = state;
+            });
+            renderFilterUserList();
+            renderCalEvents();
+        }
+
+        function handleCalMouseDown(day, hour) {
+            if (isProfileMode || !calIsEditMode || !userCanEdit) return;
+            calIsDragging = true;
+            calDragDay = day;
+            calDragStartHour = hour;
+            calDragEndHour = hour;
+            highlightCalCells();
+        }
+
+        function handleCalMouseEnter(day, hour) {
+            if (isProfileMode || !calIsDragging || calDragDay !== day) return;
+            calDragEndHour = hour;
+            highlightCalCells();
+        }
+
+        function handleCalMouseUp() {
+            if (isProfileMode || !calIsDragging) return;
+            calIsDragging = false;
+            const start = Math.min(calDragStartHour, calDragEndHour);
+            const end = Math.max(calDragStartHour, calDragEndHour) + 1;
+            clearCalHighlights();
+            openCalModalForNew(calDragDay, start, end);
+        }
+
+        function highlightCalCells() {
+            clearCalHighlights();
+            const start = Math.min(calDragStartHour, calDragEndHour);
+            const end = Math.max(calDragStartHour, calDragEndHour);
+            const dayCol = document.getElementById(`day-${calDragDay}`);
+            for (let h = start; h <= end; h++) {
+                const cell = dayCol.querySelector(`[data-hour="${h}"]`);
+                if (cell) cell.classList.add("selecting");
+            }
+        }
+
+        function clearCalHighlights() {
+            document.querySelectorAll(".hour-cell.selecting").forEach(c => c.classList.remove("selecting"));
+        }
+
+        function openCalModalForNew(day, startHour, endHour) {
+            if (isProfileMode || !currentUser || !userCanEdit) return;
+            document.getElementById("modalTitle").innerText = "Add Block";
+            document.getElementById("modalEventId").value = "";
+            document.getElementById("modalSeriesId").value = "";
+            document.getElementById("eventDay").value = day;
+            document.getElementById("eventStartTime").value = `${String(startHour).padStart(2, '0')}:00`;
+            document.getElementById("eventEndTime").value = `${String(endHour).padStart(2, '0')}:00`;
+            document.getElementById("eventReason").value = "";
+            document.getElementById("eventRepeat").value = "none";
+            document.getElementById("eventUntilDate").value = "";
+            document.getElementById("deleteCalBtn").style.display = "none";
+            document.getElementById("eventModal").classList.add("active");
+        }
+
+        function closeCalModal() {
+            document.getElementById("eventModal").classList.remove("active");
+        }
+
+        function closeOverflowModal() {
+            document.getElementById("overflowModal").classList.remove("active");
+        }
+
+        function saveCalendarEvent() {
+            if (isProfileMode) return;
+            const id = document.getElementById("modalEventId").value;
+            const day = parseInt(document.getElementById("eventDay").value);
+            const reason = document.getElementById("eventReason").value || "Busy";
+            const start = timeStrToHours(document.getElementById("eventStartTime").value);
+            const end = timeStrToHours(document.getElementById("eventEndTime").value);
+            const color = document.getElementById("eventColor").value;
+            const repeat = document.getElementById("eventRepeat").value;
+            const untilDate = document.getElementById("eventUntilDate").value;
+
+            if (start >= end) {
+                alert("Start time must be before end time.");
+                return;
+            }
+
+            const originDate = new Date(calCurrentMonday);
+            originDate.setDate(originDate.getDate() + day);
+
+            const startDateUtc = new Date(originDate);
+            startDateUtc.setHours(Math.floor(start), Math.round((start - Math.floor(start)) * 60), 0, 0);
+
+            const endDateUtc = new Date(originDate);
+            endDateUtc.setHours(Math.floor(end), Math.round((end - Math.floor(end)) * 60), 0, 0);
+
+            const existingEvent = id ? calEventsData.find(e => e.id === id) : null;
+            const createdDate = existingEvent ? (existingEvent.createdDate || formatDateString(originDate)) : formatDateString(originDate);
+
+            const eventData = {
+                user: currentUser,
+                day: day,
+                reason: reason,
+                start: start,
+                end: end,
+                startUtcIso: startDateUtc.toISOString(),
+                endUtcIso: endDateUtc.toISOString(),
+                color: color,
+                repeat: repeat,
+                untilDate: untilDate || null,
+                createdDate: createdDate,
+                seriesId: document.getElementById("modalSeriesId").value || (repeat !== 'none' ? 'series_' + Date.now() : null)
+            };
+
+            if (id) {
+                database.ref(`events/${id}`).set(eventData);
+            } else {
+                database.ref('events').push(eventData);
+            }
+            closeCalModal();
+        }
+
+        function promptCalDelete() {
+            if (isProfileMode) return;
+            const seriesId = document.getElementById("modalSeriesId").value;
+            if (seriesId && seriesId !== "null") {
+                document.getElementById("deleteModal").classList.add("active");
+            } else {
+                confirmCalDelete('single');
+            }
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("deleteModal").classList.remove("active");
+        }
+
+        function confirmCalDelete(mode) {
+            if (isProfileMode) return;
+            const id = document.getElementById("modalEventId").value;
+            const seriesId = document.getElementById("modalSeriesId").value;
+
+            if (mode === 'single') {
+                database.ref(`events/${id}`).remove();
+            } else if (mode === 'all') {
+                calEventsData.filter(e => e.seriesId === seriesId).forEach(e => database.ref(`events/${e.id}`).remove());
+            } else if (mode === 'future') {
+                calEventsData.filter(e => e.seriesId === seriesId && e.id >= id).forEach(e => database.ref(`events/${e.id}`).remove());
+            }
+            closeDeleteModal();
+            closeCalModal();
+        }
+
+        function getLocalDisplayTimes(item) {
+            if (!item.startUtcIso || !item.endUtcIso) {
+                return { day: item.day, start: item.start, end: item.end };
+            }
+            const startUtc = new Date(item.startUtcIso);
+            const endUtc = new Date(item.endUtcIso);
+            const startHoursVal = startUtc.getHours() + startUtc.getMinutes() / 60;
+            let endHoursVal = endUtc.getHours() + endUtc.getMinutes() / 60;
+            if (endHoursVal === 0 && endUtc.getDate() !== startUtc.getDate()) endHoursVal = 24;
+            return { day: (startUtc.getDay() + 6) % 7, start: startHoursVal, end: endHoursVal };
+        }
+
+        function shouldRenderInCurrentWeek(item, dayIndex) {
+            const thisDay = new Date(calCurrentMonday);
+            thisDay.setDate(thisDay.getDate() + dayIndex);
+            const thisDayStr = formatDateString(thisDay);
+            const createdStr = item.createdDate || thisDayStr;
+            const createdDate = new Date(createdStr);
+
+            if (thisDayStr < createdStr) return false;
+            if (item.untilDate && thisDayStr > item.untilDate) return false;
+
+            const localTimes = getLocalDisplayTimes(item);
+            if (!item.repeat || item.repeat === 'none') return createdStr === thisDayStr;
+            if (item.repeat === 'weekly') return localTimes.day === dayIndex;
+            if (item.repeat === 'monthly') return createdDate.getDate() === thisDay.getDate();
+            if (item.repeat === 'annually') return createdDate.getDate() === thisDay.getDate() && createdDate.getMonth() === thisDay.getMonth();
+            return false;
+        }
+
+        function openOverflowModal(eventsList) {
+            const listElem = document.getElementById("overflowList");
+            listElem.innerHTML = "";
+            eventsList.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "overflow-list-item";
+                div.style.borderLeft = `4px solid ${item.color || '#ff85a2'}`;
+                div.style.paddingLeft = "8px";
+                div.style.marginBottom = "6px";
+                div.innerHTML = `<b>${item.user}</b>: ${item.reason}<br><small style="color:var(--sub-text);">${formatTimeStr(item.localTimes.start)} - ${formatTimeStr(item.localTimes.end)}</small>`;
+                if (!isProfileMode && (isAdmin || item.user === currentUser)) {
+                    div.style.cursor = "pointer";
+                    div.addEventListener("click", () => {
+                        closeOverflowModal();
+                        openEditModal(item, item.localTimes.day);
+                    });
+                }
+                listElem.appendChild(div);
+            });
+            document.getElementById("overflowModal").classList.add("active");
+        }
+
+        function openEditModal(item, dayIndex) {
+            if (isProfileMode) return;
+            document.getElementById("modalTitle").innerText = "Modify Block";
+            document.getElementById("modalEventId").value = item.id;
+            document.getElementById("modalSeriesId").value = item.seriesId || "";
+            document.getElementById("eventDay").value = dayIndex;
+            document.getElementById("eventStartTime").value = formatTimeStr(item.localTimes.start);
+            document.getElementById("eventEndTime").value = formatTimeStr(item.localTimes.end);
+            document.getElementById("eventReason").value = item.reason;
+            document.getElementById("eventColor").value = item.color;
+            document.getElementById("eventRepeat").value = item.repeat || "none";
+            document.getElementById("eventUntilDate").value = item.untilDate || "";
+            document.getElementById("deleteCalBtn").style.display = "block";
+            document.getElementById("eventModal").classList.add("active");
+        }
+
+        function renderCalEvents() {
+            if (!calInitialized) return;
+            if (!isHeatmapMode()) clearHeatmapHover();
+
+            for (let d = 0; d < 7; d++) {
+                document.getElementById(`day-${d}`).querySelectorAll('.event-block').forEach(b => b.remove());
+            }
+
+            if (isProfileMode || (calIsEditMode && userCanEdit)) {
+                if (viewModeFilterBar) viewModeFilterBar.style.display = "none";
+                for (let d = 0; d < 7; d++) {
+                    const dayCol = document.getElementById(`day-${d}`);
+                    const dayEvents = [];
+                    calEventsData.forEach(item => {
+                        if (isProfileMode && profileTargetUser && String(item.user || '').toLowerCase() !== profileTargetUser) return;
+                        if (!isProfileMode && !isAdmin && item.user !== currentUser) return;
+                        if (shouldRenderInCurrentWeek(item, d)) {
+                            dayEvents.push({ ...item, localTimes: getLocalDisplayTimes(item) });
+                        }
+                    });
+                    if (!dayEvents.length) continue;
+
+                    dayEvents.sort((a, b) => a.localTimes.start - b.localTimes.start || (b.localTimes.end - b.localTimes.start) - (a.localTimes.end - a.localTimes.start));
+
+                    const groups = [];
+                    dayEvents.forEach(event => {
+                        let added = false;
+                        for (let group of groups) {
+                            if (group.some(e => !(event.localTimes.end <= e.localTimes.start || event.localTimes.start >= e.localTimes.end))) {
+                                group.push(event);
+                                added = true;
+                                break;
+                            }
+                        }
+                        if (!added) groups.push([event]);
+                    });
+
+                    groups.forEach(group => {
+                        if (group.length > 3) {
+                            const minStart = Math.min(...group.map(e => e.localTimes.start));
+                            const maxEnd = Math.max(...group.map(e => e.localTimes.end));
+                            const block = document.createElement("div");
+                            block.className = "event-block overflow-block";
+                            block.style.top = `${(minStart / 24) * 100}%`;
+                            block.style.height = `${((maxEnd - minStart) / 24) * 100}%`;
+                            block.style.left = "2px";
+                            block.style.width = "calc(100% - 4px)";
+                            block.innerHTML = `<span><b>${group.length} Events</b></span><small>(Click)</small>`;
+                            block.addEventListener("click", (e) => {
+                                e.stopPropagation();
+                                openOverflowModal(group);
+                            });
+                            dayCol.appendChild(block);
+                        } else {
+                            const widthPercent = 100 / group.length;
+                            group.forEach((item, idx) => {
+                                const block = document.createElement("div");
+                                block.className = `event-block ${isProfileMode ? 'read-only-block' : ''}`;
+                                block.style.top = `${(item.localTimes.start / 24) * 100}%`;
+                                block.style.height = `${((item.localTimes.end - item.localTimes.start) / 24) * 100}%`;
+                                block.style.left = `calc(${idx * widthPercent}% + 1px)`;
+                                block.style.width = `calc(${widthPercent}% - 2px)`;
+                                block.style.backgroundColor = item.color;
+                                block.innerHTML = `<span>${item.user}:</span><span>${item.reason} (${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
+                                if (!isProfileMode) {
+                                    block.addEventListener("click", (e) => {
+                                        e.stopPropagation();
+                                        openEditModal(item, d);
+                                    });
+                                }
+                                dayCol.appendChild(block);
+                            });
+                        }
+                    });
+                }
+            } else {
+                if (viewModeFilterBar) viewModeFilterBar.style.display = "flex";
+                for (let d = 0; d < 7; d++) {
+                    const dayCol = document.getElementById(`day-${d}`);
+                    const minutes = new Array(1440).fill(false);
+                    calEventsData.forEach(e => {
+                        if (calActiveUserFilters[e.user] !== false && shouldRenderInCurrentWeek(e, d)) {
+                            const localTimes = getLocalDisplayTimes(e);
+                            const startMin = Math.max(0, Math.min(1439, Math.floor(localTimes.start * 60)));
+                            const endMin = Math.max(0, Math.min(1440, Math.floor(localTimes.end * 60)));
+                            for (let m = startMin; m < endMin; m++) minutes[m] = true;
+                        }
+                    });
+
+                    let currentStatus = minutes[0];
+                    let startMin = 0;
+                    for (let m = 1; m <= 1440; m++) {
+                        if (m === 1440 || minutes[m] !== currentStatus) {
+                            const block = document.createElement("div");
+                            block.className = `event-block ${currentStatus ? 'view-busy' : 'view-free'}`;
+                            const topPct = (startMin / 1440) * 100;
+                            const heightPct = ((m - startMin) / 1440) * 100;
+                            block.style.top = `${topPct}%`;
+                            block.style.height = `${heightPct}%`;
+                            block.style.left = "2px";
+                            block.style.width = "calc(100% - 4px)";
+                            if (heightPct > 2) block.innerText = currentStatus ? "BUSY" : "FREE";
+                            dayCol.appendChild(block);
+                            startMin = m;
+                            if (m < 1440) currentStatus = minutes[m];
+                        }
+                    }
+                }
+            }
+        }
+
         // --- BLOG CONTENT ---
         function loadBlogContent() {
+            if (isProfileMode) return;
             blogDatabase.ref('blog').once('value').then(snapshot => {
                 const blog = snapshot.val() || {};
                 blogPresetsData = blog.presets || {};
@@ -1470,9 +2586,7 @@
             );
 
             if (!postEntries.length) {
-                postsContainer.innerText = selectedBlogTag === 'all'
-                    ? 'No posts have been published yet.'
-                    : 'No posts match this tag.';
+                postsContainer.innerText = selectedBlogTag === 'all' ? 'No posts have been published yet.' : 'No posts match this tag.';
                 return;
             }
 
@@ -1492,7 +2606,7 @@
                 const title = document.createElement('h3');
                 title.innerText = post.title || 'Untitled post';
                 const date = document.createElement('time');
-                date.innerText = `${post.date || ''}${post.time ? ` | \${post.time}` : ''}`;
+                date.innerText = `${post.date || ''}${post.time ? ` | ${post.time}` : ''}`;
                 const body = document.createElement('div');
                 body.className = 'blog-post-content';
                 renderFormattedBlogText(body, post.body || '');
@@ -1517,15 +2631,12 @@
             });
         }
 
-        function getPostDateTime(post) {
-            return `${post.date || ''}T${post.time || '00:00'}`;
-        }
+        function getPostDateTime(post) { return `${post.date || ''}T${post.time || '00:00'}`; }
 
         function renderBlogActivity(activity) {
             const container = document.getElementById('blog-activity');
             container.innerHTML = '';
             if (!activity || !activity.action || !activity.text) return;
-
             const wrapper = document.createElement('div');
             wrapper.className = 'blog-activity';
             if (activity.image) {
@@ -1545,8 +2656,7 @@
                 doing: 'Flair is Currently doing',
                 Working: 'Flair is Currently working'
             };
-            const action = actionLabels[activity.action] || 'Currently';
-            text.innerHTML = `<strong>${action}:</strong> `;
+            text.innerHTML = `<strong>${actionLabels[activity.action] || 'Currently'}:</strong> `;
             const description = document.createElement('span');
             description.innerText = activity.text;
             text.appendChild(description);
@@ -1561,14 +2671,8 @@
 
         function updateBlogTagFilter(posts) {
             const filter = document.getElementById('blog-tag-filter');
-            const tags = [...new Set(Object.values(posts).flatMap(getPostTags))].sort((first, second) =>
-                first.localeCompare(second)
-            );
-            filter.innerHTML = '';
-            const allOption = document.createElement('option');
-            allOption.value = 'all';
-            allOption.innerText = 'All tags';
-            filter.appendChild(allOption);
+            const tags = [...new Set(Object.values(posts).flatMap(getPostTags))].sort((a, b) => a.localeCompare(b));
+            filter.innerHTML = '<option value="all">All tags</option>';
             tags.forEach(tag => {
                 const option = document.createElement('option');
                 option.value = tag;
@@ -1610,12 +2714,10 @@
         function renderFormattedBlogText(container, text) {
             const lines = String(text).split(/\r?\n/);
             let codeLines = null;
-
             lines.forEach(line => {
                 if (line.trim() === '```') {
-                    if (codeLines === null) {
-                        codeLines = [];
-                    } else {
+                    if (codeLines === null) codeLines = [];
+                    else {
                         const codeBlock = document.createElement('pre');
                         const code = document.createElement('code');
                         code.innerText = codeLines.join('\n');
@@ -1625,24 +2727,17 @@
                     }
                     return;
                 }
-
-                if (codeLines !== null) {
-                    codeLines.push(line);
-                    return;
-                }
-
-                const headerMatch = line.match(/^(#{1,3})\s+(.+)\$/);
+                if (codeLines !== null) { codeLines.push(line); return; }
+                const headerMatch = line.match(/^(#{1,3})\s+(.+)$/);
                 if (headerMatch) {
                     const heading = document.createElement(`h${headerMatch[1].length + 3}`);
                     appendFormattedInlineContent(heading, headerMatch[2]);
                     container.appendChild(heading);
                     return;
                 }
-
                 appendFormattedInlineContent(container, line);
                 container.appendChild(document.createElement('br'));
             });
-
             if (codeLines !== null) {
                 const codeBlock = document.createElement('pre');
                 const code = document.createElement('code');
@@ -1656,53 +2751,32 @@
             const pattern = /\*\*([^*]+)\*\*|\|\|([^|]+)\|\||~~([^~]+)~~|```([^`]+)```|\(([^)]+)\)\[([^\]]+)\]/g;
             let lastIndex = 0;
             let match;
-
             while ((match = pattern.exec(text)) !== null) {
-                if (match.index > lastIndex) {
-                    container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-                }
-
+                if (match.index > lastIndex) container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
                 if (match[1]) {
-                    const bold = document.createElement('strong');
-                    bold.innerText = match[1];
-                    container.appendChild(bold);
+                    const bold = document.createElement('strong'); bold.innerText = match[1]; container.appendChild(bold);
                 } else if (match[2]) {
-                    const spoiler = document.createElement('span');
-                    spoiler.className = 'spoiler';
-                    spoiler.tabIndex = 0;
-                    spoiler.innerText = match[2];
-                    container.appendChild(spoiler);
+                    const spoiler = document.createElement('span'); spoiler.className = 'spoiler'; spoiler.tabIndex = 0; spoiler.innerText = match[2]; container.appendChild(spoiler);
                 } else if (match[3]) {
-                    const strike = document.createElement('del');
-                    strike.innerText = match[3];
-                    container.appendChild(strike);
+                    const strike = document.createElement('del'); strike.innerText = match[3]; container.appendChild(strike);
                 } else if (match[4]) {
-                    const code = document.createElement('code');
-                    code.innerText = match[4];
-                    container.appendChild(code);
+                    const code = document.createElement('code'); code.innerText = match[4]; container.appendChild(code);
                 } else {
                     const link = document.createElement('a');
                     link.innerText = match[5];
                     link.href = /^(https?:\/\/|mailto:)/i.test(match[6]) ? match[6] : '#';
-                    if (link.href !== '#') {
-                        link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                    }
+                    if (link.href !== '#') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
                     container.appendChild(link);
                 }
                 lastIndex = pattern.lastIndex;
             }
-
-            if (lastIndex < text.length) {
-                container.appendChild(document.createTextNode(text.slice(lastIndex)));
-            }
+            if (lastIndex < text.length) container.appendChild(document.createTextNode(text.slice(lastIndex)));
         }
 
         function prepareBlogEditor(blog) {
             document.getElementById('blog-title-input').value = blog.title || '';
             document.getElementById('blog-intro-input').value = blog.intro || '';
-            const editorPosts = document.getElementById('blog-editor-posts');
-            editorPosts.innerHTML = '';
+            document.getElementById('blog-editor-posts').innerHTML = '';
             const activity = blog.activity || {};
             document.getElementById('activity-action').value = activity.action || '';
             document.getElementById('activity-text').value = activity.text || '';
@@ -1751,8 +2825,7 @@
         function saveActivityPreset() {
             const name = document.getElementById('activity-preset-name').value.trim();
             if (!name) return showLoginToast('Enter a preset name', 'negative');
-            const activity = getCurrentActivity();
-            blogDatabase.ref(`blog/presets/${name}`).set(activity).then(() => {
+            blogDatabase.ref(`blog/presets/${name}`).set(getCurrentActivity()).then(() => {
                 document.getElementById('activity-preset-name').value = '';
                 showLoginToast('Activity preset saved');
                 loadBlogContent();
@@ -1761,11 +2834,9 @@
 
         function deleteActivityPreset() {
             if (!isAdmin) return;
-            const presetSelect = document.getElementById('activity-preset-select');
-            const name = presetSelect.value;
+            const name = document.getElementById('activity-preset-select').value;
             if (!name) return showLoginToast('Select a preset to delete', 'negative');
             if (!confirm(`Delete the activity preset '${name}'?`)) return;
-
             blogDatabase.ref(`blog/presets/${name}`).remove().then(() => {
                 showLoginToast('Activity preset deleted');
                 loadBlogContent();
@@ -1799,8 +2870,7 @@
                     <button class="btn" type="button" onclick="this.previousElementSibling.click()">Browse & Upload Image</button>
                 </div>
                 <label class="blog-post-public-field">
-                    <input class="blog-post-public" type="checkbox">
-                    Public
+                    <input class="blog-post-public" type="checkbox"> Public
                 </label>
                 <textarea class="blog-post-body" placeholder="Post content"></textarea>
                 <input class="blog-post-tags" type="text" placeholder="Tags, separated by commas">
@@ -1815,53 +2885,30 @@
             return postEditor;
         }
 
-        // --- DIRECT IMAGE UPLOAD VIA VERCEL API ---
         async function handleImageUpload(fileInput) {
             const file = fileInput.files[0];
             if (!file) return;
-
             const postEditor = fileInput.closest('.blog-editor-post');
             const imageUrlInput = postEditor.querySelector('.blog-post-image-url');
             const uploadBtn = fileInput.nextElementSibling;
-
             showLoginToast('Uploading image to repository...');
             uploadBtn.disabled = true;
-
             try {
-                // Convert file to Base64
                 const base64Content = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
                     reader.onload = () => resolve(reader.result.split(',')[1]);
                     reader.onerror = error => reject(error);
                     reader.readAsDataURL(file);
                 });
-
                 const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
-
-                // Send request to your Vercel serverless function
                 const response = await fetch('/api/upload', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        filename: filename,
-                        content: base64Content,
-                        message: `Upload blog image ${filename}`
-                    })
+                    body: JSON.stringify({ filename, content: base64Content, message: `Upload blog image ${filename}` })
                 });
-
                 const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error || 'Failed to upload image');
-                }
-
-                // Automatically set the image URL to GitHub Pages raw URL or CDN link
-                // (GitHub contents API commit makes it accessible via GitHub Pages / raw link)
-                const repoOwner = 'flairdiva'; // Update if needed
-                const repoName = 'MyProjects';   // Update if needed
-                const branch = 'main';
-                
-                imageUrlInput.value = `[https://raw.githubusercontent.com/$](https://raw.githubusercontent.com/$){repoOwner}/${repoName}/${branch}/uploads/${filename}`;
+                if (!response.ok) throw new Error(result.error || 'Failed to upload image');
+                imageUrlInput.value = `[https://raw.githubusercontent.com/flairdiva/MyProjects/main/uploads/$](https://raw.githubusercontent.com/flairdiva/MyProjects/main/uploads/$){filename}`;
                 showLoginToast('Image uploaded and URL populated successfully!');
             } catch (err) {
                 console.error('Upload error:', err);
@@ -1873,19 +2920,21 @@
         }
 
         function toggleBlogEditor(forceState) {
-            if (!isAdmin) return;
+            if (!isAdmin || isProfileMode) return;
             const editor = document.getElementById('blog-editor');
-            const topActions = document.getElementById('blog-editor-top-actions');
-            const activityEditor = document.getElementById('blog-editor-activity');
             const shouldOpen = forceState === undefined ? !editor.classList.contains('open') : forceState;
             editor.classList.toggle('open', shouldOpen);
-            topActions.classList.toggle('visible', shouldOpen);
-            activityEditor.classList.toggle('visible', shouldOpen);
+            document.getElementById('blog-editor-top-actions').classList.toggle('visible', shouldOpen);
+            document.getElementById('blog-editor-activity').classList.toggle('visible', shouldOpen);
             loadBlogContent();
             requestAnimationFrame(updateFloatingBlogSave);
         }
 
         function updateFloatingBlogSave() {
+            if (isProfileMode) {
+                floatingBlogSave.classList.remove('visible');
+                return;
+            }
             const editor = document.getElementById('blog-editor');
             const contentTab = document.getElementById('tab-content');
             const isEditing = editor.classList.contains('open');
@@ -1897,17 +2946,13 @@
         }
 
         function handleFloatingBlogAction() {
-            if (!isAdmin) return;
-            const editor = document.getElementById('blog-editor');
-            if (editor.classList.contains('open')) {
-                saveBlogContent();
-            } else {
-                toggleBlogEditor(true);
-            }
+            if (!isAdmin || isProfileMode) return;
+            if (document.getElementById('blog-editor').classList.contains('open')) saveBlogContent();
+            else toggleBlogEditor(true);
         }
 
         function saveBlogContent() {
-            if (!isAdmin) return;
+            if (!isAdmin || isProfileMode) return;
             const posts = {};
             document.querySelectorAll('.blog-editor-post').forEach(postEditor => {
                 posts[postEditor.dataset.postId] = {
@@ -1920,7 +2965,6 @@
                     body: postEditor.querySelector('.blog-post-body').value.trim()
                 };
             });
-
             const blog = {
                 title: document.getElementById('blog-title-input').value.trim(),
                 intro: document.getElementById('blog-intro-input').value.trim(),
@@ -1928,7 +2972,6 @@
                 presets: blogPresetsData,
                 posts
             };
-
             blogDatabase.ref('blog').set(blog).then(() => {
                 renderBlogActivity(blog.activity);
                 renderBlogPosts(blog.posts);
@@ -1944,19 +2987,14 @@
 
         // --- RENDER HUB PROJECTS ---
         function renderProjects() {
+            if (isProfileMode) return;
             projectsGrid.innerHTML = '';
-
             PROJECTS_LIST.forEach(project => {
                 const targetUrl = `${project.url}?user=${encodeURIComponent(currentUser)}&pin=${encodeURIComponent(currentPin)}`;
-
                 const card = document.createElement('a');
                 card.className = 'project-card';
                 card.href = targetUrl;
-
-                const iconMarkup = project.image 
-                    ? `<img src="${project.image}" alt="${project.title} Icon" />` 
-                    : (project.icon || '📁');
-
+                const iconMarkup = project.image ? `<img src="${project.image}" alt="${project.title} Icon" />` : (project.icon || '📁');
                 card.innerHTML = `
                     <div class="project-icon">${iconMarkup}</div>
                     <div class="project-info">
@@ -1965,7 +3003,6 @@
                     </div>
                     <div class="launch-btn">Launch Project ➔</div>
                 `;
-
                 projectsGrid.appendChild(card);
             });
         }
@@ -1975,31 +3012,22 @@
             database.ref('users').on('value', (snapshot) => {
                 const tableBody = document.getElementById("userTableBody");
                 tableBody.innerHTML = "";
-
                 if (snapshot.exists()) {
                     const usersMap = snapshot.val();
-
                     Object.keys(usersMap).forEach(u => {
                         const userObj = usersMap[u];
                         const isUserAdmin = userObj.admin === true || userObj.admin === "true";
                         const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
                         const landingVal = userObj.landingPage || "view";
-
                         const initialUrl = `[https://flairdiva.github.io/MyProjects/?user=$](https://flairdiva.github.io/MyProjects/?user=$){encodeURIComponent(u)}&pin=${encodeURIComponent(userObj.pin)}`;
-
                         let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
-                        GOTO_SUBPAGES.forEach(sub => {
-                            gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
-                        });
-
+                        GOTO_SUBPAGES.forEach(sub => { gotoOptionsHtml += `<option value="${sub}">${sub}</option>`; });
                         const row = document.createElement("tr");
                         row.innerHTML = `
                             <td><b>${u}</b></td>
                             <td>${userObj.pin}</td>
                             <td>${isUserAdmin ? 'Admin' : 'User'}</td>
-                            <td>
-                                <input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)">
-                            </td>
+                            <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
                             <td>
                                 <select onchange="updateUserLandingPage('${u}', this.value)">
                                     <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
@@ -2007,20 +3035,14 @@
                                     <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
                                 </select>
                             </td>
-                            <td>
-                                <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${userObj.pin}', this.value)">
-                                    ${gotoOptionsHtml}
-                                </select>
-                            </td>
+                            <td><select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${userObj.pin}', this.value)">${gotoOptionsHtml}</select></td>
                             <td>
                                 <div class="link-input-group">
                                     <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
                                     <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
                                 </div>
                             </td>
-                            <td>
-                                <button class="btn-danger" onclick="deleteUser('${u}')">Delete Account</button>
-                            </td>
+                            <td><button class="btn-danger" onclick="deleteUser('${u}')">Delete Account</button></td>
                         `;
                         tableBody.appendChild(row);
                     });
@@ -2029,30 +3051,28 @@
         }
 
         function updateUserLandingPage(username, newLanding) {
-            database.ref(`users/${username}/landingPage`).set(newLanding);
+            database.ref(`users/${username}/landingPage`).set(newLanding).then(() => {
+                if (username === currentUser) {
+                    userLandingPage = newLanding;
+                    if (userCanEdit) setCalendarMode(newLanding === "edit");
+                }
+            });
         }
 
         function updateUserGeneratedLink(username, pin, selectedSubpage) {
             const inputElem = document.getElementById(`link-${username}`);
             if (!inputElem) return;
-
-            if (selectedSubpage && selectedSubpage.trim() !== "") {
-                inputElem.value = `[https://flairdiva.github.io/MyProjects/Goto/$](https://flairdiva.github.io/MyProjects/Goto/$){selectedSubpage}`;
-            } else {
-                inputElem.value = `[https://flairdiva.github.io/MyProjects/?user=$](https://flairdiva.github.io/MyProjects/?user=$){encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
-            }
+            inputElem.value = (selectedSubpage && selectedSubpage.trim() !== "")
+                ? `[https://flairdiva.github.io/MyProjects/Goto/$](https://flairdiva.github.io/MyProjects/Goto/$){selectedSubpage}`
+                : `[https://flairdiva.github.io/MyProjects/?user=$](https://flairdiva.github.io/MyProjects/?user=$){encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
         }
 
         function copyUserLink(username) {
             const inputElem = document.getElementById(`link-${username}`);
             if (inputElem) {
                 inputElem.select();
-                navigator.clipboard.writeText(inputElem.value).then(() => {
-                    showLoginToast(`URL copied to clipboard!`);
-                }).catch(() => {
-                    document.execCommand('copy');
-                    showLoginToast(`URL copied to clipboard!`);
-                });
+                navigator.clipboard.writeText(inputElem.value).then(() => showLoginToast(`URL copied to clipboard!`))
+                    .catch(() => { document.execCommand('copy'); showLoginToast(`URL copied to clipboard!`); });
             }
         }
 
@@ -2068,14 +3088,12 @@
 
         function updateNewUserLandingOptions() {
             const canEdit = document.getElementById("newCanEdit").checked;
-            const isAdmin = document.getElementById("newIsAdmin").checked;
+            const isAdminChecked = document.getElementById("newIsAdmin").checked;
             const landingSelect = document.getElementById("newLandingPage");
-
             landingSelect.options[1].disabled = !canEdit;
-            landingSelect.options[2].disabled = !isAdmin;
-
+            landingSelect.options[2].disabled = !isAdminChecked;
             if (landingSelect.value === "edit" && !canEdit) landingSelect.value = "view";
-            if (landingSelect.value === "users" && !isAdmin) landingSelect.value = "view";
+            if (landingSelect.value === "users" && !isAdminChecked) landingSelect.value = "view";
         }
 
         function createNewUser() {
@@ -2085,12 +3103,10 @@
             const newIsAdmin = document.getElementById("newIsAdmin").checked;
             const newLanding = document.getElementById("newLandingPage").value;
             const status = document.getElementById("addUserStatus");
-
             if (!newName || newPin.length !== 4) {
                 status.innerText = "Please provide username & 4-digit PIN";
                 return;
             }
-
             database.ref(`users/${newName}`).set({
                 pin: String(newPin),
                 canEdit: newCanEdit,
