@@ -1040,6 +1040,27 @@
             font: inherit;
         }
 
+        .community-delay-controls {
+            display: none;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .community-delay-controls button {
+            padding: 4px 7px;
+            border: 1px solid var(--light-pink);
+            border-radius: 12px;
+            background: white;
+            color: var(--accent-pink);
+            font-size: 0.68rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .community-delay-controls button:hover {
+            background: var(--light-pink);
+        }
+
         .community-schedule-note {
             margin: -4px 0 10px;
             color: var(--sub-text);
@@ -2365,7 +2386,7 @@
             </div>
             <div class="form-group">
                 <label>Event schedule (times use your local timezone)</label>
-                <p class="community-schedule-note">Set each milestone’s local time and status. Add an estimated time only when a milestone is delayed.</p>
+                <p class="community-schedule-note">For delayed milestones, use +1, +5, or +30 min to extend the ETA. With no ETA, the first click starts from the later of the planned time or now.</p>
                 <div id="communityScheduleRows"></div>
                 <button type="button" class="btn" style="align-self:flex-start; padding:6px 12px;" onclick="addCommunityScheduleRow()">+ Add timestamp</button>
             </div>
@@ -3305,17 +3326,45 @@
                         <option value="canceled">Canceled</option>
                     </select>
                 </label>
-                <label class="community-schedule-field">
+                <div class="community-schedule-field">
                     <span>Estimated delay (optional)</span>
                     <input type="datetime-local" class="community-schedule-delay" aria-label="Estimated delayed time (optional)">
-                </label>
+                    <div class="community-delay-controls" aria-label="Quickly extend the delay estimate">
+                        <button type="button" onclick="addCommunityDelayMinutes(this, 1)" aria-label="Add 1 minute">+1 min</button>
+                        <button type="button" onclick="addCommunityDelayMinutes(this, 5)" aria-label="Add 5 minutes">+5 min</button>
+                        <button type="button" onclick="addCommunityDelayMinutes(this, 30)" aria-label="Add 30 minutes">+30 min</button>
+                    </div>
+                </div>
                 <button type="button" class="btn-cancel" aria-label="Remove timestamp">Remove</button>`;
             row.querySelector('.community-schedule-title').value = title;
             row.querySelector('.community-schedule-at').value = toLocalDateTimeInput(at);
             row.querySelector('.community-schedule-status').value = status;
             row.querySelector('.community-schedule-delay').value = estimatedAt ? toLocalDateTimeInput(estimatedAt) : '';
-            row.querySelector('button').addEventListener('click', () => row.remove());
+            row.querySelector('.community-schedule-status').addEventListener('change', () => updateCommunityDelayControls(row));
+            updateCommunityDelayControls(row);
+            row.querySelector('button[aria-label="Remove timestamp"]').addEventListener('click', () => row.remove());
             document.getElementById('communityScheduleRows').appendChild(row);
+        }
+
+        function updateCommunityDelayControls(row) {
+            const controls = row.querySelector('.community-delay-controls');
+            controls.style.display = row.querySelector('.community-schedule-status').value === 'delayed' ? 'flex' : 'none';
+        }
+
+        function addCommunityDelayMinutes(button, minutes) {
+            const row = button.closest('.community-schedule-row');
+            if (row.querySelector('.community-schedule-status').value !== 'delayed') return;
+
+            const plannedAt = dateFromLocalDateTimeInput(row.querySelector('.community-schedule-at').value);
+            const currentEstimate = dateFromLocalDateTimeInput(row.querySelector('.community-schedule-delay').value);
+            const baseTime = Math.max(
+                Date.now(),
+                plannedAt ? plannedAt.getTime() : 0,
+                currentEstimate ? currentEstimate.getTime() : 0
+            );
+            const nextEstimateMs = baseTime + minutes * 60000;
+            const nextEstimate = new Date(Math.ceil(nextEstimateMs / 60000) * 60000);
+            row.querySelector('.community-schedule-delay').value = toLocalDateTimeInput(nextEstimate);
         }
 
         function openCommunityEventEditor(eventItem) {
@@ -3373,16 +3422,51 @@
 
         function startCommunityTimelineRefresh() {
             if (communityTimelineTimer) return;
-            communityTimelineTimer = setInterval(refreshCommunityTimelineProgress, 60000);
+            communityTimelineTimer = setInterval(refreshCommunityTimelineProgress, 1000);
         }
 
         function refreshCommunityTimelineProgress() {
             document.querySelectorAll('.community-timeline-progress').forEach(fill => {
                 const start = Number(fill.dataset.startMs);
                 const end = Number(fill.dataset.endMs);
-                const progress = Math.max(0, Math.min(1, (Date.now() - start) / Math.max(60000, end - start)));
+                const milestoneTimes = (fill.dataset.milestoneTimes || '')
+                    .split(',')
+                    .map(Number)
+                    .filter(Number.isFinite);
+                const progress = getCommunityTimelineProgress(start, end, milestoneTimes, Date.now());
                 fill.style.height = `${progress * 100}%`;
             });
+        }
+
+        function getCommunityTimelineProgress(start, end, milestoneTimes, now) {
+            if (milestoneTimes.length >= 2) {
+                if (now <= milestoneTimes[0]) return 0;
+                const lastIndex = milestoneTimes.length - 1;
+                if (now >= milestoneTimes[lastIndex]) return 1;
+                for (let index = 0; index < lastIndex; index++) {
+                    const intervalStart = milestoneTimes[index];
+                    const intervalEnd = milestoneTimes[index + 1];
+                    if (now <= intervalEnd) {
+                        const intervalProgress = (now - intervalStart) / Math.max(1, intervalEnd - intervalStart);
+                        return (index + intervalProgress) / lastIndex;
+                    }
+                }
+            }
+            return Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
+        }
+
+        function formatCommunityLocalDateTime(value) {
+            const date = value instanceof Date ? value : new Date(value);
+            if (Number.isNaN(date.getTime())) return 'Time unavailable';
+            return new Intl.DateTimeFormat(undefined, {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+                timeZoneName: 'short'
+            }).format(date);
         }
 
         async function copyCommunityEuiLink() {
@@ -3542,7 +3626,7 @@
             const eventEnd = new Date(eventItem.endUtcIso);
             const meta = document.createElement('p');
             meta.style.cssText = 'margin:0 0 12px;color:#555;font-size:.9rem;';
-            meta.textContent = `${eventStart.toLocaleString()} – ${eventEnd.toLocaleString()}`;
+            meta.textContent = `${formatCommunityLocalDateTime(eventStart)} – ${formatCommunityLocalDateTime(eventEnd)}`;
             box.appendChild(meta);
 
             if (eventItem.bannerUrl && isSafeCommunityUrl(eventItem.bannerUrl)) {
@@ -3611,25 +3695,29 @@
             timeline.appendChild(track);
             const schedule = (eventItem.schedule || []).filter(entry => entry.atUtcIso && entry.title)
                 .slice().sort((a, b) => new Date(a.atUtcIso) - new Date(b.atUtcIso));
-            const durationMs = Math.max(60000, eventEnd - eventStart);
             const now = Date.now();
-            const progress = Math.max(0, Math.min(1, (now - eventStart.getTime()) / durationMs));
             fill.dataset.startMs = String(eventStart.getTime());
             fill.dataset.endMs = String(eventEnd.getTime());
-            fill.style.height = `${progress * 100}%`;
+            fill.dataset.milestoneTimes = schedule.map(entry => new Date(entry.atUtcIso).getTime()).join(',');
+            fill.style.height = `${getCommunityTimelineProgress(
+                eventStart.getTime(),
+                eventEnd.getTime(),
+                schedule.map(entry => new Date(entry.atUtcIso).getTime()),
+                now
+            ) * 100}%`;
             schedule.forEach(entry => {
                 const at = new Date(entry.atUtcIso);
                 const item = document.createElement('div');
                 item.className = `community-timeline-item status-${entry.status || 'planned'}`;
                 const time = document.createElement('div');
                 time.className = 'community-timeline-time';
-                time.textContent = at.toLocaleString();
+                time.textContent = formatCommunityLocalDateTime(at);
                 const name = document.createElement('div');
                 name.className = 'community-timeline-title';
                 name.textContent = entry.title;
                 const status = document.createElement('div');
                 status.className = 'community-timeline-status';
-                status.textContent = `${(entry.status || 'planned').toUpperCase()}${entry.status === 'delayed' && entry.estimatedAtUtcIso ? ` · Estimated ${new Date(entry.estimatedAtUtcIso).toLocaleString()}` : entry.status === 'delayed' ? ' · No estimate' : ''}`;
+                status.textContent = `${(entry.status || 'planned').toUpperCase()}${entry.status === 'delayed' && entry.estimatedAtUtcIso ? ` · Estimated ${formatCommunityLocalDateTime(entry.estimatedAtUtcIso)}` : entry.status === 'delayed' ? ' · No estimate' : ''}`;
                 item.append(time, name, status);
                 timeline.appendChild(item);
             });
@@ -3957,7 +4045,7 @@
                     }
                 }
             }
-            appendCommunityEventBlocks();
+            if (!(calIsEditMode && userCanEdit)) appendCommunityEventBlocks();
 
             function appendCommunityEventBlocks() {
                 calCommunityEvents.forEach(item => {
