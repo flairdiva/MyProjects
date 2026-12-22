@@ -1244,7 +1244,239 @@
             color: #555;
         }
 
-        .btn-danger {
+        
+        .mod-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .mod-action-btn {
+            background: var(--accent-pink);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .mod-action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .mod-dropdown-menu {
+            display: none;
+            position: fixed;
+            min-width: 195px;
+            background: #ffffff;
+            border: 1px solid var(--light-pink);
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(74, 74, 74, 0.18);
+            padding: 6px;
+            z-index: 2800;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .mod-dropdown-menu.open {
+            display: flex;
+        }
+
+        .mod-menu-item {
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            text-align: left;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+        }
+
+        .mod-menu-item:hover {
+            background: var(--light-pink);
+        }
+
+        .mod-menu-item.danger {
+            color: #d62828;
+        }
+
+        .mod-menu-item.danger:hover {
+            background: #ffe3e3;
+        }
+
+        .mod-status-pill {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .mod-status-pill.warned {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .mod-status-pill.banned {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+
+        /* --- USER WARNING INTERSTITIAL (REPLACES PROJECT PORTAL HOME) --- */
+        #user-warning-screen {
+            display: none;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 2px solid #ff9f1c;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 14px 32px rgba(255, 159, 28, 0.16);
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        #user-warning-screen.active {
+            display: flex;
+        }
+
+        #user-warning-screen h2 {
+            color: #d97706;
+            font-size: 1.5rem;
+        }
+
+        .warning-message-box {
+            background: #fffbeb;
+            border-left: 4px solid #ff9f1c;
+            border-radius: 0 12px 12px 0;
+            padding: 16px 18px;
+            color: var(--text-main);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+
+        .warning-ack-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .warning-ack-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-pink);
+            cursor: pointer;
+        }
+
+        .warning-dismiss-btn {
+            align-self: flex-start;
+            background: var(--accent-pink);
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .warning-dismiss-btn:disabled {
+            background: #d1c4c8;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        /* --- DARK RED BAN SCREEN --- */
+        #ban-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #4a0b12 0%, #1c0306 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3200;
+            color: #ffe5e8;
+        }
+
+        #ban-overlay.active {
+            display: flex;
+        }
+
+        .ban-card {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(42, 6, 10, 0.92);
+            border: 1px solid rgba(255, 92, 108, 0.45);
+            border-radius: 22px;
+            padding: 30px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .ban-card h2 {
+            color: #ff6b7a;
+            font-size: 1.55rem;
+        }
+
+        .ban-card p {
+            color: #ffd6da;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .ban-reason-box {
+            background: rgba(18, 2, 4, 0.75);
+            border: 1px solid rgba(255, 92, 108, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            color: #fff0f2;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+
+        .ban-logout-btn {
+            align-self: center;
+            margin-top: 6px;
+            background: #b91c1c;
+            color: #ffffff;
+            border: 1px solid #f87171;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .ban-logout-btn:hover {
+            background: #dc2626;
+        }
+
+.btn-danger {
             background: #ff4d4d;
             color: white;
             border: none;
@@ -1317,7 +1549,17 @@
 
         <div class="tab-content-viewport" id="tab-content-viewport">
             <!-- TAB 1: PROJECTS PORTAL -->
+                        <!-- TAB 1: PROJECTS PORTAL -->
             <div class="tab-content active" id="tab-portal">
+                <div id="user-warning-screen">
+                    <h2>youre user is flagged</h2>
+                    <div class="warning-message-box" id="user-warning-message"></div>
+                    <label class="warning-ack-label">
+                        <input type="checkbox" id="warning-understood-checkbox" onchange="updateWarningDismissState()">
+                        <span>understood</span>
+                    </label>
+                    <button type="button" class="warning-dismiss-btn" id="warning-dismiss-btn" disabled onclick="dismissUserWarning()">dismiss</button>
+                </div>
                 <div class="projects-grid" id="projects-grid"></div>
             </div>
 
@@ -1902,6 +2144,16 @@
                     return;
                 }
 
+                const banInfo = normalizeBanData(userData.ban);
+                if (banInfo) {
+                    currentUser = usernameInput;
+                    currentUserBan = banInfo;
+                    showBanScreen(usernameInput, banInfo);
+                    return;
+                }
+                currentUserBan = null;
+                hideBanScreen();
+
                 isAuthenticated = true;
                 currentUser = usernameInput;
                 currentPin = pinInput;
@@ -1922,6 +2174,7 @@
 
                 setupBackgroundMedia();
                 renderProjects();
+                applyUserWarningState(normalizeWarningData(userData.warning));
                 loadBlogContent();
                 initCalendarModule();
                 editBlogButton.style.display = isAdmin ? 'inline-block' : 'none';
@@ -1952,6 +2205,10 @@
             calIsEditMode = false;
             currentUser = "";
             currentPin = "";
+            currentUserWarning = null;
+            currentUserBan = null;
+            hideBanScreen();
+            applyUserWarningState(null);
 
             document.getElementById('username').value = '';
             document.getElementById('pin').value = '';
@@ -2052,12 +2309,28 @@
                 database.ref('users').on('value', (snapshot) => {
                     calUsersDataMap = snapshot.exists() ? snapshot.val() : {};
                     calUsersList = Object.keys(calUsersDataMap);
-
                     Object.keys(calActiveUserFilters).forEach((filteredUser) => {
                         if (!calUsersDataMap[filteredUser]) {
                             delete calActiveUserFilters[filteredUser];
                         }
                     });
+                    if (currentUser) {
+                        const liveUser = calUsersDataMap[currentUser];
+                        if (liveUser) {
+                            const liveBan = normalizeBanData(liveUser.ban);
+                            if (liveBan) {
+                                currentUserBan = liveBan;
+                                showBanScreen(currentUser, liveBan);
+                                return;
+                            } else if (currentUserBan) {
+                                currentUserBan = null;
+                                hideBanScreen();
+                                hubContainer.style.display = 'flex';
+                                setupBackgroundMedia();
+                            }
+                            applyUserWarningState(normalizeWarningData(liveUser.warning));
+                        }
+                    }
                     if (currentUser && calUsersDataMap[currentUser]) {
                         userCanEdit = calUsersDataMap[currentUser].canEdit !== undefined
                             ? (calUsersDataMap[currentUser].canEdit === true || calUsersDataMap[currentUser].canEdit === "true")
@@ -3013,69 +3286,343 @@
             });
         }
 
-        // --- MANAGEMENT PANEL FUNCTIONS ---
-        function buildPortalLoginUrl(username, pin) {
-    return `https://flairdiva.github.io/MyProjects/?user=${encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
-}
 
-function buildGotoRedirectUrl(subpage, username, pin) {
-    const cleanSubpage = String(subpage || "").trim();
-    if (!cleanSubpage) {
-        return buildPortalLoginUrl(username, pin);
-    }
-    return `https://flairdiva.github.io/MyProjects/Goto/${encodeURIComponent(cleanSubpage)}`;
-}
+        // --- MODERATION (WARNING & BAN) STATE ---
+        let currentUserWarning = null;
+        let currentUserBan = null;
+        let activeModDropdownUser = null;
+        let pendingModAction = null;
 
-function listenUserManagementData() {
-    database.ref('users').on('value', (snapshot) => {
-        const tableBody = document.getElementById("userTableBody");
-        tableBody.innerHTML = "";
-        if (snapshot.exists()) {
-            const usersMap = snapshot.val();
-            Object.keys(usersMap).forEach(u => {
-                const userObj = usersMap[u];
-                const isUserAdmin = userObj.admin === true || userObj.admin === "true";
-                const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
-                const landingVal = userObj.landingPage || "view";
-                const safePin = String(userObj.pin ?? "");
-                const initialUrl = buildPortalLoginUrl(u, safePin);
+        function normalizeWarningData(rawWarning) {
+            if (!rawWarning) return null;
+            if (typeof rawWarning === 'string') {
+                return { message: rawWarning, active: true };
+            }
+            if (rawWarning.active === false) return null;
+            const msg = String(rawWarning.message || rawWarning.reason || rawWarning.text || '').trim();
+            if (!msg && rawWarning.active !== true) return null;
+            return { message: msg || 'Please review your account activity.', active: true };
+        }
 
-                let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
-                GOTO_SUBPAGES.forEach(sub => {
-                    gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
+        function normalizeBanData(rawBan) {
+            if (!rawBan) return null;
+            if (typeof rawBan === 'string') {
+                return { reason: rawBan, active: true };
+            }
+            if (rawBan.active === false) return null;
+            const reason = String(rawBan.reason || rawBan.message || rawBan.text || '').trim();
+            if (!reason && rawBan.active !== true) return null;
+            return { reason: reason || 'No reason provided.', active: true };
+        }
+
+        function showBanScreen(username, banInfo) {
+            document.getElementById('ban-username-label').innerText = username;
+            document.getElementById('ban-reason-text').innerText = banInfo.reason || 'No reason provided.';
+            document.getElementById('ban-overlay').classList.add('active');
+            hubContainer.style.display = 'none';
+            authOverlay.style.display = 'none';
+            if (bgVideoLayer) {
+                bgVideoLayer.pause();
+                bgVideoLayer.style.display = 'none';
+            }
+        }
+
+        function hideBanScreen() {
+            document.getElementById('ban-overlay').classList.remove('active');
+        }
+
+        function applyUserWarningState(warningInfo) {
+            currentUserWarning = warningInfo;
+            const warnScreen = document.getElementById('user-warning-screen');
+            const warnMsg = document.getElementById('user-warning-message');
+            const checkbox = document.getElementById('warning-understood-checkbox');
+            const dismissBtn = document.getElementById('warning-dismiss-btn');
+            const grid = document.getElementById('projects-grid');
+
+            if (!warnScreen || !warnMsg || !checkbox || !dismissBtn || !grid) return;
+
+            if (warningInfo && warningInfo.active) {
+                warnMsg.innerText = warningInfo.message;
+                checkbox.checked = false;
+                dismissBtn.disabled = true;
+                warnScreen.classList.add('active');
+                grid.style.display = 'none';
+            } else {
+                warnScreen.classList.remove('active');
+                grid.style.display = '';
+            }
+        }
+
+        function updateWarningDismissState() {
+            const checkbox = document.getElementById('warning-understood-checkbox');
+            const dismissBtn = document.getElementById('warning-dismiss-btn');
+            if (checkbox && dismissBtn) {
+                dismissBtn.disabled = !checkbox.checked;
+            }
+        }
+
+        function dismissUserWarning() {
+            const checkbox = document.getElementById('warning-understood-checkbox');
+            if (!checkbox || !checkbox.checked || !currentUser) return;
+            database.ref(`users/${currentUser}/warning`).remove()
+                .then(() => {
+                    applyUserWarningState(null);
+                    showLoginToast('Warning dismissed');
+                })
+                .catch(() => {
+                    showLoginToast('Failed to dismiss warning', 'negative');
                 });
+        }
 
-                const row = document.createElement("tr");
-                row.innerHTML = `
-                    <td><b>${u}</b></td>
-                    <td>${safePin}</td>
-                    <td>${isUserAdmin ? 'Admin' : 'User'}</td>
-                    <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
-                    <td>
-                        <select onchange="updateUserLandingPage('${u}', this.value)">
-                            <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
-                            <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
-                            <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
-                        </select>
-                    </td>
-                    <td>
-                        <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${safePin}', this.value)">
-                            ${gotoOptionsHtml}
-                        </select>
-                    </td>
-                    <td>
-                        <div class="link-input-group">
-                            <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
-                            <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
-                        </div>
-                    </td>
-                    <td><button class="btn-danger" onclick="deleteUser('${u}')">Delete Account</button></td>
-                `;
-                tableBody.appendChild(row);
+        function closeModerationDropdown() {
+            document.querySelectorAll('.mod-dropdown-menu.open').forEach(menu => {
+                menu.classList.remove('open');
+                menu.style.visibility = '';
+            });
+            activeModDropdownUser = null;
+        }
+
+        function toggleModerationDropdown(event, username) {
+            event.stopPropagation();
+            const menu = document.getElementById(`mod-menu-${username}`);
+            if (!menu) return;
+            const wasOpen = menu.classList.contains('open');
+            closeModerationDropdown();
+            if (!wasOpen) {
+                if (menu.parentElement !== document.body) {
+                    document.body.appendChild(menu);
+                }
+                const btnRect = event.currentTarget.getBoundingClientRect();
+                const tableWrapper = event.currentTarget.closest('div[style*="overflow-x"]') || event.currentTarget.closest('.admin-box');
+                const containerRect = tableWrapper ? tableWrapper.getBoundingClientRect() : {
+                    left: 8,
+                    right: window.innerWidth - 8,
+                    top: 8,
+                    bottom: window.innerHeight - 8
+                };
+
+                menu.style.visibility = 'hidden';
+                menu.style.top = '0px';
+                menu.style.left = '0px';
+                menu.classList.add('open');
+
+                const menuWidth = menu.offsetWidth || 195;
+                const menuHeight = menu.offsetHeight || 160;
+
+                const minLeft = Math.max(8, containerRect.left + 8);
+                const maxLeft = Math.max(minLeft, Math.min(window.innerWidth - menuWidth - 8, containerRect.right - menuWidth - 8));
+                // Prefer aligning right edge with button, or opening to the left of the button if near right edge
+                let desiredLeft = btnRect.right - menuWidth;
+                if (desiredLeft > maxLeft) {
+                    desiredLeft = btnRect.left - menuWidth - 6;
+                }
+                const finalLeft = Math.max(minLeft, Math.min(maxLeft, desiredLeft));
+
+                const minTop = Math.max(8, containerRect.top + 8);
+                const maxTop = Math.max(minTop, window.innerHeight - menuHeight - 8);
+                let desiredTop = btnRect.bottom + 4;
+                if (desiredTop > maxTop) {
+                    desiredTop = btnRect.top - menuHeight - 4;
+                }
+                const finalTop = Math.max(minTop, Math.min(maxTop, desiredTop));
+
+                menu.style.top = `${Math.round(finalTop)}px`;
+                menu.style.left = `${Math.round(finalLeft)}px`;
+                menu.style.visibility = 'visible';
+                activeModDropdownUser = username;
+            }
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.mod-dropdown') && !event.target.closest('.mod-dropdown-menu')) {
+                closeModerationDropdown();
+            }
+        });
+
+        function openModerationPromptModal({ title, subtitle, label, initialValue, onConfirm }) {
+            pendingModAction = onConfirm;
+            document.getElementById('modPromptTitle').innerText = title;
+            document.getElementById('modPromptSubtitle').innerText = subtitle || '';
+            document.getElementById('modPromptLabel').innerText = label || 'Details';
+            document.getElementById('modPromptInput').value = initialValue || '';
+            document.getElementById('moderationPromptModal').classList.add('active');
+            setTimeout(() => document.getElementById('modPromptInput').focus(), 20);
+        }
+
+        function closeModerationPromptModal() {
+            pendingModAction = null;
+            document.getElementById('moderationPromptModal').classList.remove('active');
+        }
+
+        function confirmModerationPrompt() {
+            const val = document.getElementById('modPromptInput').value.trim();
+            const action = pendingModAction;
+            closeModerationPromptModal();
+            if (typeof action === 'function') {
+                action(val);
+            }
+        }
+
+        function warnUser(username) {
+            closeModerationDropdown();
+            const existing = normalizeWarningData((calUsersDataMap[username] || {}).warning);
+            openModerationPromptModal({
+                title: `Warn '${username}'`,
+                subtitle: 'Shown instead of the Project Portal home page until acknowledged.',
+                label: 'Warning message',
+                initialValue: existing ? existing.message : '',
+                onConfirm: (message) => {
+                    if (!message) {
+                        showLoginToast('Warning message cannot be empty', 'negative');
+                        return;
+                    }
+                    database.ref(`users/${username}/warning`).set({
+                        message,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Warning sent to <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to warn '${username}'`, 'negative'));
+                }
             });
         }
-    });
-}
+
+        function clearUserWarning(username) {
+            closeModerationDropdown();
+            database.ref(`users/${username}/warning`).remove()
+                .then(() => showLoginToast(`Cleared warning for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to clear warning for '${username}'`, 'negative'));
+        }
+
+        function banUser(username) {
+            closeModerationDropdown();
+            const existing = normalizeBanData((calUsersDataMap[username] || {}).ban);
+            openModerationPromptModal({
+                title: `Ban '${username}'`,
+                subtitle: 'Blocks access and shows the ban reason screen on login.',
+                label: 'Ban reason',
+                initialValue: existing ? existing.reason : '',
+                onConfirm: (reason) => {
+                    if (!reason) {
+                        showLoginToast('Ban reason cannot be empty', 'negative');
+                        return;
+                    }
+                    database.ref(`users/${username}/ban`).set({
+                        reason,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Banned <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to ban '${username}'`, 'negative'));
+                }
+            });
+        }
+
+        function unbanUser(username) {
+            closeModerationDropdown();
+            database.ref(`users/${username}/ban`).remove()
+                .then(() => showLoginToast(`Unbanned <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to unban '${username}'`, 'negative'));
+        }
+
+        function deleteUserCalendarData(username) {
+            closeModerationDropdown();
+            if (!confirm(`Delete all calendar events for '${username}' while keeping their account?`)) return;
+            const userEvents = calEventsData.filter(ev => ev.user === username);
+            if (!userEvents.length) {
+                showLoginToast(`No calendar events found for '${username}'`);
+                return;
+            }
+            const removals = userEvents.map(ev => database.ref(`events/${ev.id}`).remove());
+            Promise.all(removals)
+                .then(() => showLoginToast(`Deleted all calendar data for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to delete calendar data for '${username}'`, 'negative'));
+        }
+
+        // --- MANAGEMENT PANEL FUNCTIONS ---
+        function buildPortalLoginUrl(username, pin) {
+            return `https://flairdiva.github.io/MyProjects/?user=${encodeURIComponent(username)}&pin=${encodeURIComponent(pin)}`;
+        }
+
+        function buildGotoRedirectUrl(subpage, username, pin) {
+            const cleanSubpage = String(subpage || "").trim();
+            if (!cleanSubpage) {
+                return buildPortalLoginUrl(username, pin);
+            }
+            return `https://flairdiva.github.io/MyProjects/Goto/${encodeURIComponent(cleanSubpage)}`;
+        }
+
+        function listenUserManagementData() {
+            database.ref('users').on('value', (snapshot) => {
+                const tableBody = document.getElementById("userTableBody");
+                document.querySelectorAll(".mod-dropdown-menu").forEach(m => m.remove());
+                tableBody.innerHTML = "";
+                if (snapshot.exists()) {
+                    const usersMap = snapshot.val();
+                    Object.keys(usersMap).forEach(u => {
+                        const userObj = usersMap[u];
+                        const isUserAdmin = userObj.admin === true || userObj.admin === "true";
+                        const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
+                        const landingVal = userObj.landingPage || "view";
+                        const safePin = String(userObj.pin ?? "");
+                        const initialUrl = buildPortalLoginUrl(u, safePin);
+                        const warnInfo = normalizeWarningData(userObj.warning);
+                        const banInfo = normalizeBanData(userObj.ban);
+
+                        let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
+                        GOTO_SUBPAGES.forEach(sub => {
+                            gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
+                        });
+
+                        const statusBadges = [
+                            warnInfo ? `<span class="mod-status-pill warned" title="${warnInfo.message.replace(/"/g, '&quot;')}">Warned</span>` : '',
+                            banInfo ? `<span class="mod-status-pill banned" title="${banInfo.reason.replace(/"/g, '&quot;')}">Banned</span>` : ''
+                        ].join('');
+
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td><b>${u}</b>${statusBadges}</td>
+                            <td>${safePin}</td>
+                            <td>${isUserAdmin ? 'Admin' : 'User'}</td>
+                            <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
+                            <td>
+                                <select onchange="updateUserLandingPage('${u}', this.value)">
+                                    <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
+                                    <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
+                                    <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${safePin}', this.value)">
+                                    ${gotoOptionsHtml}
+                                </select>
+                            </td>
+                            <td>
+                                <div class="link-input-group">
+                                    <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
+                                    <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mod-dropdown">
+                                    <button type="button" class="mod-action-btn" onclick="toggleModerationDropdown(event, '${u}')">Moderation actions ▾</button>
+                                    <div class="mod-dropdown-menu" id="mod-menu-${u}">
+                                        <button type="button" class="mod-menu-item" onclick="warnUser('${u}')">⚠️ Warn User</button>
+                                        ${warnInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserWarning('${u}')">✅ Clear Warning</button>` : ''}
+                                        ${banInfo
+                                            ? `<button type="button" class="mod-menu-item" onclick="unbanUser('${u}')">🔓 Unban User</button>`
+                                            : `<button type="button" class="mod-menu-item danger" onclick="banUser('${u}')">🔨 Ban User</button>`}
+                                        <button type="button" class="mod-menu-item danger" onclick="deleteUserCalendarData('${u}')">🗑️ Delete All Data</button>
+                                        <button type="button" class="mod-menu-item danger" onclick="deleteUser('${u}')">❌ Delete Account</button>
+                                    </div>
+                                </div>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            });
+        }
 
         function updateUserLandingPage(username, newLanding) {
             database.ref(`users/${username}/landingPage`).set(newLanding).then(() => {
@@ -3087,35 +3634,36 @@ function listenUserManagementData() {
         }
 
         function updateUserGeneratedLink(username, pin, selectedSubpage) {
-    const inputElem = document.getElementById(`link-${username}`);
-    if (!inputElem) return;
-    inputElem.value = buildGotoRedirectUrl(selectedSubpage, username, pin);
-}
+            const inputElem = document.getElementById(`link-${username}`);
+            if (!inputElem) return;
+            inputElem.value = buildGotoRedirectUrl(selectedSubpage, username, pin);
+        }
 
-function copyUserLink(username) {
-    const inputElem = document.getElementById(`link-${username}`);
-    if (inputElem) {
-        inputElem.select();
-        const val = inputElem.value;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(val)
-                .then(() => showLoginToast("URL copied to clipboard!"))
-                .catch(() => {
+        function copyUserLink(username) {
+            const inputElem = document.getElementById(`link-${username}`);
+            if (inputElem) {
+                inputElem.select();
+                const val = inputElem.value;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(val)
+                        .then(() => showLoginToast("URL copied to clipboard!"))
+                        .catch(() => {
+                            document.execCommand('copy');
+                            showLoginToast("URL copied to clipboard!");
+                        });
+                } else {
                     document.execCommand('copy');
                     showLoginToast("URL copied to clipboard!");
-                });
-        } else {
-            document.execCommand('copy');
-            showLoginToast("URL copied to clipboard!");
+                }
+            }
         }
-    }
-}
 
         function toggleUserCanEdit(username, canEditState) {
             database.ref(`users/${username}/canEdit`).set(canEditState);
         }
 
         function deleteUser(username) {
+            closeModerationDropdown();
             if (confirm(`Are you sure you want to delete the account '${username}' and all of its calendar events?`)) {
                 const removals = [database.ref(`users/${username}`).remove()];
                 calEventsData
@@ -3165,5 +3713,32 @@ function copyUserLink(username) {
             });
         }
     </script>
+
+    <!-- BAN SCREEN OVERLAY -->
+    <div id="ban-overlay">
+        <div class="ban-card">
+            <h2>Account Suspended</h2>
+            <p>Your account (<b id="ban-username-label"></b>) currently has a ban active.</p>
+            <div class="ban-reason-box" id="ban-reason-text"></div>
+            <button type="button" class="ban-logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- MODERATION ACTION INPUT MODAL -->
+    <div class="modal-overlay" id="moderationPromptModal">
+        <div class="modal-box">
+            <h3 id="modPromptTitle">Moderation Action</h3>
+            <p id="modPromptSubtitle" style="font-size:0.82rem; color:var(--text-main); margin-bottom:10px;"></p>
+            <div class="form-group">
+                <label id="modPromptLabel" for="modPromptInput">Message</label>
+                <textarea id="modPromptInput" rows="4" style="padding:8px; border:1px solid var(--light-pink); border-radius:8px; font:inherit; resize:vertical;"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="closeModerationPromptModal()">Cancel</button>
+                <button type="button" class="btn" id="modPromptConfirmBtn" onclick="confirmModerationPrompt()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
