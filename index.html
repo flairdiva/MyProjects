@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
 
     <!-- Cache Control Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -10,10 +11,6 @@
     <meta http-equiv="Expires" content="0">
 
     <title>Flairs Project Hub</title>
-
-    <!-- Firebase SDK (Modular compatibility scripts) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
     <style>
         :root {
@@ -2045,7 +2042,7 @@
             <h2>What is this?</h2>
             <h4>This is the hub and main login page for all friends and benefactors of my projects</h4>
             <h2>Where is my login code?</h2>
-            <h4>we personally despice passwords; each authorized individual to use this page has been dm'ed a special login link which after one use will automatically log you into this portal, any and all other services will from then on automatically use the account that's logged in on this page</h4>
+            <h4>Sign in with your account PIN or private login link. The server verifies your credentials and enforces your account permissions. Login-link credentials are removed from the address bar after verification.</h4>
         </div>
         <div class="auth-card">
             <h2>Flairs Hub Login</h2>
@@ -2494,19 +2491,164 @@
             videoSrc: "./background.mp4"
         };
 
-        // --- FIREBASE CONFIGURATION ---
-        const firebaseConfig = {
-            databaseURL: "https://flairdiva-7399b-default-rtdb.europe-west1.firebasedatabase.app"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const blogDatabase = firebase.database(firebase.initializeApp({
-            databaseURL: "https://flairdiva-blog-default-rtdb.firebaseio.com"
-        }, 'blog'));
+        const API_BASE = "https://desktop-o9u2dnb.tailbc11c8.ts.net";
+        let apiSessionToken = null;
+        let apiSessionUsername = null;
+        let apiProfileTarget = null;
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        async function apiRequest(path, options = {}, token = apiSessionToken) {
+            const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+            if (token) headers.Authorization = `Bearer ${token}`;
+            const response = await fetch(`${API_BASE}${path}`, {
+                method: options.method || 'GET',
+                headers,
+                body: options.body === undefined ? undefined : JSON.stringify(options.body),
+                mode: 'cors'
+            });
+            let result;
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error(`Server returned an invalid response (${response.status}).`);
+            }
+            if (!response.ok) {
+                const apiError = new Error(result.error || `Request failed (${response.status}).`);
+                apiError.status = response.status;
+                throw apiError;
+            }
+            return result;
+        }
+
+        class ApiSnapshot {
+            constructor(value) {
+                this.value = value;
+            }
+            val() {
+                return this.value;
+            }
+            exists() {
+                return this.value !== null && this.value !== undefined;
+            }
+        }
+
+        class ApiReference {
+            constructor(databaseName, path) {
+                this.databaseName = databaseName;
+                this.path = path.replace(/^\/+|\/+$/g, '');
+                this.key = this.path ? this.path.split('/').pop() : null;
+            }
+            child(path) {
+                return new ApiReference(
+                    this.databaseName,
+                    [this.path, String(path).replace(/^\/+|\/+$/g, '')].filter(Boolean).join('/')
+                );
+            }
+            async once(eventName) {
+                if (eventName !== 'value') throw new Error(`Unsupported event: ${eventName}`);
+                const query = new URLSearchParams({
+                    database: this.databaseName,
+                    path: this.path
+                });
+                if (apiProfileTarget) query.set('profile', apiProfileTarget);
+                const result = await apiRequest(`/api/data?${query}`);
+                return new ApiSnapshot(result.value);
+            }
+            on(eventName, callback, onError) {
+                if (eventName !== 'value') throw new Error(`Unsupported event: ${eventName}`);
+                let active = true;
+                let previousValue;
+                let loading = false;
+                const refresh = async () => {
+                    if (!active || loading) return;
+                    loading = true;
+                    try {
+                        const snapshot = await this.once('value');
+                        if (!active) return;
+                        const serialized = JSON.stringify(snapshot.val());
+                        if (serialized !== previousValue) {
+                            previousValue = serialized;
+                            callback(snapshot);
+                        }
+                    } catch (error) {
+                        if (!active) return;
+                        if (typeof onError === 'function') onError(error);
+                        else console.error('Server data subscription failed:', error);
+                    } finally {
+                        loading = false;
+                    }
+                };
+                refresh();
+                const timer = window.setInterval(refresh, 5000);
+                return () => {
+                    active = false;
+                    window.clearInterval(timer);
+                };
+            }
+            set(value) {
+                return apiRequest('/api/data', {
+                    method: 'PUT',
+                    body: {
+                        database: this.databaseName,
+                        path: this.path,
+                        value
+                    }
+                });
+            }
+            remove() {
+                const parts = this.path.split('/');
+                if (
+                    this.databaseName === 'portal' &&
+                    parts.length === 3 &&
+                    parts[0] === 'users' &&
+                    parts[1] === apiSessionUsername &&
+                    ['warning', 'notice'].includes(parts[2])
+                ) {
+                    return apiRequest('/api/acknowledge', {
+                        method: 'POST',
+                        body: { kind: parts[2] }
+                    });
+                }
+                return apiRequest('/api/data', {
+                    method: 'DELETE',
+                    body: {
+                        database: this.databaseName,
+                        path: this.path
+                    }
+                });
+            }
+            push(value) {
+                const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(9)))
+                    .map(byte => byte.toString(36).padStart(2, '0')).join('');
+                const child = this.child(`-${Date.now().toString(36)}${randomPart}`);
+                if (arguments.length) child.set(value);
+                return child;
+            }
+        }
+
+        class ApiDatabase {
+            constructor(name) {
+                this.name = name;
+            }
+            ref(path = '') {
+                return new ApiReference(this.name, String(path));
+            }
+        }
+
+        const database = new ApiDatabase('portal');
+        const blogDatabase = new ApiDatabase('blog');
 
         // Global User State
         let currentUser = "";
-        let currentPin = "";
         let isAuthenticated = false;
         let isAdmin = false;
         let userCanEdit = true;
@@ -2730,6 +2872,7 @@
         function activateProfileEmbedMode(profileName, allowSelectionParam) {
             isProfileMode = true;
             profileTargetUser = (profileName || '').trim().toLowerCase();
+            apiProfileTarget = profileTargetUser;
             userCanEdit = false;
             calIsEditMode = false;
 
@@ -2759,6 +2902,7 @@
 
         // --- AUTO-LOGIN INITIALIZATION ---
         window.addEventListener('DOMContentLoaded', () => {
+            clearStoredCredentials();
             const urlParams = new URLSearchParams(window.location.search);
 
             const euiParam = [...urlParams.entries()].find(([key]) => key.toLowerCase() === 'eui');
@@ -2782,18 +2926,19 @@
             }
 
             if (userParam && pinParam) {
+                urlParams.delete('user');
+                urlParams.delete('flair');
+                urlParams.delete('pin');
+                const remainingParams = urlParams.toString();
+                history.replaceState(
+                    null,
+                    '',
+                    `${location.pathname}${remainingParams ? `?${remainingParams}` : ''}${location.hash}`
+                );
                 document.getElementById('username').value = userParam;
                 document.getElementById('pin').value = pinParam;
                 handleLogin('link', userParam, pinParam);
                 return;
-            }
-
-            const savedUser = localStorage.getItem('flairs_hub_user');
-            const savedPin = localStorage.getItem('flairs_hub_pin');
-            if (savedUser && savedPin) {
-                document.getElementById('username').value = savedUser;
-                document.getElementById('pin').value = savedPin;
-                handleLogin('session', savedUser, savedPin);
             }
         });
 
@@ -2809,31 +2954,32 @@
             }
 
             try {
-                const snapshot = await database.ref(`users/${usernameInput}`).once('value');
-                const userData = snapshot.val();
-
-                if (!userData || userData.pin === null || String(userData.pin) !== pinInput) {
-                    showAuthError("Invalid username or PIN");
-                    clearStoredCredentials();
-                    return;
-                }
-
-                if (userData.canEdit !== true && userData.admin !== true) {
-                    showAuthError("Access denied: account not authorized.");
-                    clearStoredCredentials();
-                    return;
-                }
-
+                const result = await apiRequest('/api/login', {
+                    method: 'POST',
+                    body: { username: usernameInput, password: pinInput }
+                }, null);
+                apiSessionToken = result.token;
+                apiSessionUsername = result.username;
                 currentUser = usernameInput;
-                currentPin = pinInput;
-                calUsersDataMap[currentUser] = userData;
+                document.getElementById('pin').value = '';
+                calUsersDataMap[currentUser] = result.user;
                 if (!calInitialized) {
                     initCalendarModule();
                 }
-                applyUserModerationState(usernameInput, userData, loginSource);
+                applyUserModerationState(usernameInput, result.user, loginSource);
             } catch (err) {
-                console.error("Database auth error:", err);
-                showAuthError("Authentication error. Check connection.");
+                apiSessionToken = null;
+                apiSessionUsername = null;
+                document.getElementById('pin').value = '';
+                console.error("Server authentication error:", err);
+                if (err.status === 401) {
+                    clearStoredCredentials();
+                    showAuthError("Invalid username or PIN");
+                } else if (err.status === 429) {
+                    showAuthError("Too many login attempts. Try again later.");
+                } else {
+                    showAuthError(err.message || "Authentication error. Check the server connection.");
+                }
             }
         }
 
@@ -2855,6 +3001,12 @@
         function handleLogout() {
             if (isProfileMode) return;
             showLoginToast(`Successfully logged out of account: <b>${currentUser}</b>`);
+            if (apiSessionToken) {
+                apiRequest('/api/logout', { method: 'POST', body: {} }, apiSessionToken)
+                    .catch(error => console.error('Server logout failed:', error));
+            }
+            apiSessionToken = null;
+            apiSessionUsername = null;
             clearStoredCredentials();
             isAuthenticated = false;
             isAdmin = false;
@@ -2862,7 +3014,6 @@
             userLandingPage = "view";
             calIsEditMode = false;
             currentUser = "";
-            currentPin = "";
             currentUserNotice = null;
             currentUserWarning = null;
             currentUserBan = null;
@@ -3160,7 +3311,13 @@
                 if (calActiveUserFilters[u] === undefined) calActiveUserFilters[u] = true;
                 const label = document.createElement("label");
                 label.className = "filter-user-item";
-                label.innerHTML = `<input type="checkbox" ${calActiveUserFilters[u] ? 'checked' : ''} onchange="toggleUserFilter('${u}', this.checked)"><span>${u}</span>`;
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = calActiveUserFilters[u];
+                checkbox.addEventListener("change", () => toggleUserFilter(u, checkbox.checked));
+                const name = document.createElement("span");
+                name.textContent = u;
+                label.append(checkbox, name);
                 filterContainer.appendChild(label);
             });
         }
@@ -3926,7 +4083,7 @@
                 div.style.borderLeft = `4px solid ${item.color || '#ff85a2'}`;
                 div.style.paddingLeft = "8px";
                 div.style.marginBottom = "6px";
-                div.innerHTML = `<b>${item.user}</b>: ${item.reason}<br><small style="color:var(--sub-text);">${formatTimeStr(item.localTimes.start)} - ${formatTimeStr(item.localTimes.end)}</small>`;
+                div.innerHTML = `<b>${escapeHtml(item.user)}</b>: ${escapeHtml(item.reason)}<br><small style="color:var(--sub-text);">${formatTimeStr(item.localTimes.start)} - ${formatTimeStr(item.localTimes.end)}</small>`;
                 if (!isProfileMode && (isAdmin || item.user === currentUser)) {
                     div.style.cursor = "pointer";
                     div.addEventListener("click", () => {
@@ -4020,7 +4177,7 @@
                                 block.style.left = `calc(${idx * widthPercent}% + 1px)`;
                                 block.style.width = `calc(${widthPercent}% - 2px)`;
                                 block.style.backgroundColor = item.color;
-                                block.innerHTML = `<span>${item.user}:</span><span>${item.reason} (${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
+                                block.innerHTML = `<span>${escapeHtml(item.user)}:</span><span>${escapeHtml(item.reason)} (${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
                                 if (!isProfileMode) {
                                     block.addEventListener("click", (e) => {
                                         e.stopPropagation();
@@ -4118,7 +4275,7 @@
             }).catch(error => {
                 console.error('Blog database error:', error);
                 document.getElementById('blog-title').innerText = 'Unable to load blog';
-                document.getElementById('blog-intro').innerText = 'Check the blog database connection and rules.';
+                document.getElementById('blog-intro').innerText = 'Check the Flairs Hub server connection.';
             });
         }
 
@@ -4538,7 +4695,7 @@
             if (isProfileMode) return;
             projectsGrid.innerHTML = '';
             PROJECTS_LIST.forEach(project => {
-                const targetUrl = `${project.url}?user=${encodeURIComponent(currentUser)}&pin=${encodeURIComponent(currentPin)}`;
+                const targetUrl = `${project.url}?user=${encodeURIComponent(currentUser)}`;
                 const card = document.createElement('a');
                 card.className = 'project-card';
                 card.href = targetUrl;
@@ -4658,9 +4815,6 @@
             userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
             userLandingPage = userData.landingPage || "view";
 
-            localStorage.setItem('flairs_hub_user', currentUser);
-            localStorage.setItem('flairs_hub_pin', currentPin);
-
             authOverlay.style.display = 'none';
             hubContainer.style.display = 'flex';
             userBadge.innerText = `User: ${currentUser}${isAdmin ? ' (Admin)' : ''}`;
@@ -4712,9 +4866,7 @@
             enterAuthenticatedPortal(userData);
 
             if (!wasAlreadyAuth && loginSource) {
-                if (loginSource === 'session') {
-                    showLoginToast(`Logged in as <b>${currentUser}</b> remembered from previous session`);
-                } else if (loginSource === 'link') {
+                if (loginSource === 'link') {
                     showLoginToast(`Automaticly logged in as <b>${currentUser}</b> via link`);
                 } else if (loginSource === 'manual') {
                     showLoginToast(`Successfully logged in as <b>${currentUser}</b>`);
@@ -4881,10 +5033,6 @@
                     }
                     database.ref(`users/${username}/pin`).set(newPin)
                         .then(() => {
-                            if (username === currentUser) {
-                                currentPin = newPin;
-                                localStorage.setItem('flairs_hub_pin', newPin);
-                            }
                             showLoginToast(`PIN changed for <b>${username}</b>`);
                         })
                         .catch(() => showLoginToast(`Failed to change PIN for '${username}'`, 'negative'));
@@ -5254,7 +5402,7 @@
                         block.style.left = `calc(${idx * widthPct}% + 1px)`;
                         block.style.width = `calc(${widthPct}% - 2px)`;
                         block.style.backgroundColor = item.color || "#ff85a2";
-                        block.innerHTML = `<span>${item.reason}</span><span>(${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
+                        block.innerHTML = `<span>${escapeHtml(item.reason)}</span><span>(${formatTimeStr(item.localTimes.start)}-${formatTimeStr(item.localTimes.end)})</span>`;
                         block.addEventListener("click", (e) => {
                             e.stopPropagation();
                             openMgmtEditBlock(item, d);
@@ -5347,10 +5495,10 @@
             exportButton.disabled = true;
             importButton.disabled = true;
             try {
-                await Promise.all([
-                    database.ref('/').set(backup.databases.portal),
-                    blogDatabase.ref('/').set(backup.databases.blog)
-                ]);
+                await apiRequest('/api/admin/import', {
+                    method: 'POST',
+                    body: backup
+                });
                 showLoginToast('Backup imported successfully');
             } catch (error) {
                 console.error('Failed to import database backup', error);
