@@ -3340,13 +3340,7 @@
             if (!filterContainer || isProfileMode) return;
             filterContainer.innerHTML = "";
 
-            const filterableUsers = calUsersList.filter(u => {
-                const userInfo = calUsersDataMap[u] || {};
-                const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
-                return isUserEditable;
-            });
-
-            filterableUsers.forEach(u => {
+            calUsersList.forEach(u => {
                 if (calActiveUserFilters[u] === undefined) calActiveUserFilters[u] = true;
                 const label = document.createElement("label");
                 label.className = "filter-user-item";
@@ -3361,11 +3355,7 @@
         }
 
         function setAllUserFilters(state) {
-            calUsersList.forEach(u => {
-                const userInfo = calUsersDataMap[u] || {};
-                const isUserEditable = userInfo.canEdit !== undefined ? (userInfo.canEdit === true || userInfo.canEdit === "true") : true;
-                if (isUserEditable) calActiveUserFilters[u] = state;
-            });
+            calUsersList.forEach(u => calActiveUserFilters[u] = state);
             renderFilterUserList();
             renderCalEvents();
         }
