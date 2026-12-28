@@ -2517,6 +2517,7 @@
         let serverUnavailable = false;
         let isAuthenticated = false;
         let isAdmin = false;
+        let managementAccessVerified = false;
         let userCanEdit = true;
         let userLandingPage = "view";
         let isProfileMode = false;
@@ -2693,12 +2694,20 @@
                     }
                     if (pendingLogoutToken) {
                         const tokenToRevoke = pendingLogoutToken;
-                        await apiRequest('/logout', {
-                            method: 'POST',
-                            token: tokenToRevoke,
-                            retrySession: false
-                        });
-                        if (pendingLogoutToken === tokenToRevoke) pendingLogoutToken = '';
+                        try {
+                            await apiRequest('/logout', {
+                                method: 'POST',
+                                token: tokenToRevoke,
+                                retrySession: false
+                            });
+                            if (pendingLogoutToken === tokenToRevoke) pendingLogoutToken = '';
+                        } catch (error) {
+                            if (error.status === 401 && pendingLogoutToken === tokenToRevoke) {
+                                pendingLogoutToken = '';
+                            } else {
+                                throw error;
+                            }
+                        }
                     }
                     const savedUser = localStorage.getItem('flairs_hub_user');
                     const savedPin = localStorage.getItem('flairs_hub_pin');
@@ -2800,7 +2809,7 @@
             if (isProfileMode) tabName = 'calendar';
             const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
-            if (tabName === 'management' && !isAdmin) {
+            if (tabName === 'management' && (!isAdmin || !managementAccessVerified)) {
                 tabName = 'portal';
             }
 
@@ -2999,12 +3008,22 @@
                 delete viewport.dataset.animating;
             }
             pendingTabName = null;
+            clearManagementData();
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === 'portal');
             });
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.className = 'tab-content' + (tab.id === 'tab-portal' ? ' active' : '');
             });
+        }
+
+        function clearManagementData() {
+            managementAccessVerified = false;
+            const tableBody = document.getElementById("userTableBody");
+            if (tableBody) tableBody.innerHTML = "";
+            document.querySelectorAll(".mod-dropdown-menu").forEach(menu => menu.remove());
+            const calendarSelect = document.getElementById("mgmtCalUserSelect");
+            if (calendarSelect) calendarSelect.innerHTML = "";
         }
 
         async function handleLogout() {
@@ -4863,6 +4882,10 @@
         function enterAuthenticatedPortal(userData) {
             isAuthenticated = true;
             isAdmin = userData.admin === true || userData.admin === "true";
+            if (!isAdmin && usersRefreshTimer) {
+                clearInterval(usersRefreshTimer);
+                usersRefreshTimer = null;
+            }
             userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
             userLandingPage = userData.landingPage || "view";
 
@@ -5630,6 +5653,7 @@
             try {
                 const usersMap = await apiRequest('/users');
                 if (!isAdmin || !sessionToken) return;
+                managementAccessVerified = true;
                 const tableBody = document.getElementById("userTableBody");
                 document.querySelectorAll(".mod-dropdown-menu").forEach(menu => menu.remove());
                 tableBody.innerHTML = "";
@@ -5705,6 +5729,7 @@
                     usersRefreshTimer = window.setInterval(listenUserManagementData, 30000);
                 }
             } catch (error) {
+                managementAccessVerified = false;
                 console.error('Account management data load failed:', error);
                 if (error.code !== 'server_unavailable') {
                     showLoginToast('Unable to load account management data.', 'negative');
