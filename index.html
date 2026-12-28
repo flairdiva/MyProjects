@@ -8,9 +8,12 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="flairs-api-base-url" content="https://desktop-o9u2dnb.tailbc11c8.ts.net/">
 
     <title>Flairs Project Hub</title>
+
+    <!-- Firebase SDK (Modular compatibility scripts) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
     <style>
         :root {
@@ -245,13 +248,6 @@
         }
 
         #auth-error {
-            color: var(--now-highlight);
-            font-size: 0.85rem;
-            text-align: center;
-            display: none;
-        }
-
-        #server-status {
             color: var(--now-highlight);
             font-size: 0.85rem;
             text-align: center;
@@ -2061,7 +2057,6 @@
                 <label for="pin">PIN / Password</label>
                 <input type="password" id="pin" placeholder="Enter PIN" />
             </div>
-            <div id="server-status" role="status"></div>
             <div id="auth-error">Invalid Username or PIN</div>
             <button class="auth-btn" onclick="handleLogin('manual')">Login</button>
         </div>
@@ -2499,25 +2494,21 @@
             videoSrc: "./background.mp4"
         };
 
-        const API_BASE_URL = String(document.querySelector('meta[name="flairs-api-base-url"]').content || '').replace(/\/+$/, '');
-        const SERVER_UNREACHABLE_MESSAGE = 'PN server is temporarily unreachable. Please try again later. This could be due to an outage or server maintenance.';
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            databaseURL: "https://flairdiva-7399b-default-rtdb.europe-west1.firebasedatabase.app"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const blogDatabase = firebase.database(firebase.initializeApp({
+            databaseURL: "https://flairdiva-blog-default-rtdb.firebaseio.com"
+        }, 'blog'));
 
         // Global User State
         let currentUser = "";
         let currentPin = "";
-        let sessionToken = "";
-        let pendingLogoutToken = "";
-        let sessionExpiresAt = 0;
-        let pendingEuiView = null;
-        let sessionRefreshPromise = null;
-        let calendarRefreshTimer = null;
-        let usersRefreshTimer = null;
-        let calendarRefreshInFlight = false;
-        let usersRefreshInFlight = false;
-        let serverUnavailable = false;
         let isAuthenticated = false;
         let isAdmin = false;
-        let managementAccessVerified = false;
         let userCanEdit = true;
         let userLandingPage = "view";
         let isProfileMode = false;
@@ -2545,7 +2536,6 @@
         // DOM Elements
         const authOverlay = document.getElementById('auth-overlay');
         const authError = document.getElementById('auth-error');
-        const serverStatus = document.getElementById('server-status');
         const hubContainer = document.getElementById('hub-container');
         const hubHeader = document.getElementById('hubHeader');
         const userBadge = document.getElementById('user-badge');
@@ -2565,160 +2555,6 @@
         const calendarContainer = document.getElementById('calendarContainer');
         const viewModeFilterBar = document.getElementById('viewModeFilterBar');
         const calDebugFooter = document.getElementById('calDebugFooter');
-
-        function setServerUnavailable() {
-            serverUnavailable = true;
-            if (serverStatus) {
-                serverStatus.innerText = SERVER_UNREACHABLE_MESSAGE;
-                serverStatus.style.display = 'block';
-            }
-            if (!isProfileMode && isAuthenticated) {
-                isAuthenticated = false;
-                hubContainer.style.display = 'none';
-                authOverlay.style.display = 'flex';
-            }
-        }
-
-        function setServerAvailable() {
-            serverUnavailable = false;
-            if (serverStatus) {
-                serverStatus.innerText = '';
-                serverStatus.style.display = 'none';
-            }
-        }
-
-        async function fetchApi(path, { method = 'GET', body, token = sessionToken, auth = true } = {}) {
-            const headers = { 'Accept': 'application/json' };
-            if (body !== undefined) headers['Content-Type'] = 'application/json';
-            if (auth && token) headers.Authorization = `Bearer ${token}`;
-            const controller = new AbortController();
-            const timeout = window.setTimeout(() => controller.abort(), 10000);
-            try {
-                const response = await fetch(`${API_BASE_URL}/api${path}`, {
-                    method,
-                    headers,
-                    body: body === undefined ? undefined : JSON.stringify(body),
-                    signal: controller.signal
-                });
-                setServerAvailable();
-                return response;
-            } catch (error) {
-                setServerUnavailable();
-                const unavailable = new Error(SERVER_UNREACHABLE_MESSAGE);
-                unavailable.status = 0;
-                unavailable.code = 'server_unavailable';
-                throw unavailable;
-            } finally {
-                window.clearTimeout(timeout);
-            }
-        }
-
-        async function apiRequest(path, options = {}) {
-            const requestOptions = { ...options };
-            const response = await fetchApi(path, requestOptions);
-            let result;
-            try {
-                result = await response.json();
-            } catch (error) {
-                setServerUnavailable();
-                const invalidResponse = new Error(SERVER_UNREACHABLE_MESSAGE);
-                invalidResponse.status = response.status;
-                invalidResponse.code = 'invalid_server_response';
-                throw invalidResponse;
-            }
-
-            if (response.status === 401 && requestOptions.auth !== false && sessionToken && requestOptions.retrySession !== false) {
-                await reauthenticateSession();
-                return apiRequest(path, { ...requestOptions, retrySession: false });
-            }
-            if (!response.ok) {
-                if (response.status >= 500) setServerUnavailable();
-                const requestError = new Error(result.error || 'The server rejected the request.');
-                requestError.status = response.status;
-                requestError.code = result.code || 'request_failed';
-                requestError.retryAfter = result.retryAfter;
-                throw requestError;
-            }
-            return result;
-        }
-
-        async function reauthenticateSession() {
-            if (sessionRefreshPromise) return sessionRefreshPromise;
-            if (!currentUser || !currentPin) {
-                sessionToken = '';
-                isAuthenticated = false;
-                hubContainer.style.display = 'none';
-                authOverlay.style.display = 'flex';
-                throw new Error('Your session expired. Please sign in again.');
-            }
-
-            sessionRefreshPromise = (async () => {
-                try {
-                    const result = await apiRequest('/login', {
-                        method: 'POST',
-                        auth: false,
-                        retrySession: false,
-                        body: { username: currentUser, pin: currentPin }
-                    });
-                    sessionToken = result.sessionToken;
-                    sessionExpiresAt = result.expiresAt;
-                    const userData = await apiRequest('/me');
-                    calUsersDataMap[currentUser] = userData;
-                    applyUserModerationState(currentUser, userData);
-                } catch (error) {
-                    sessionToken = '';
-                    if (error.code === 'account_banned') {
-                        isAuthenticated = false;
-                        showBanScreen(currentUser, { reason: error.message });
-                    } else if (error.status === 401 || error.status === 403) {
-                        isAuthenticated = false;
-                        clearStoredCredentials();
-                        authOverlay.style.display = 'flex';
-                        hubContainer.style.display = 'none';
-                        showAuthError('Your saved sign-in is no longer valid. Please sign in again.');
-                    }
-                    throw error;
-                } finally {
-                    sessionRefreshPromise = null;
-                }
-            })();
-            return sessionRefreshPromise;
-        }
-
-        function monitorServerRecovery() {
-            window.setInterval(async () => {
-                if (!serverUnavailable && !pendingLogoutToken) return;
-                try {
-                    if (serverUnavailable) {
-                        await apiRequest('/health', { auth: false, retrySession: false });
-                    }
-                    if (pendingLogoutToken) {
-                        const tokenToRevoke = pendingLogoutToken;
-                        try {
-                            await apiRequest('/logout', {
-                                method: 'POST',
-                                token: tokenToRevoke,
-                                retrySession: false
-                            });
-                            if (pendingLogoutToken === tokenToRevoke) pendingLogoutToken = '';
-                        } catch (error) {
-                            if (error.status === 401 && pendingLogoutToken === tokenToRevoke) {
-                                pendingLogoutToken = '';
-                            } else {
-                                throw error;
-                            }
-                        }
-                    }
-                    const savedUser = localStorage.getItem('flairs_hub_user');
-                    const savedPin = localStorage.getItem('flairs_hub_pin');
-                    if (!isAuthenticated && savedUser && savedPin) {
-                        await handleLogin('session', savedUser, savedPin);
-                    }
-                } catch (error) {
-                    // The status remains visible while the server is unreachable.
-                }
-            }, 10000);
-        }
 
         // Setup background media source
         function setupBackgroundMedia() {
@@ -2809,7 +2645,7 @@
             if (isProfileMode) tabName = 'calendar';
             const tabOrder = ['management', 'calendar', 'content', 'portal'];
             if (!tabOrder.includes(tabName)) return;
-            if (tabName === 'management' && (!isAdmin || !managementAccessVerified)) {
+            if (tabName === 'management' && !isAdmin) {
                 tabName = 'portal';
             }
 
@@ -2877,14 +2713,17 @@
             const page = document.getElementById('euiEventPage');
             page.style.display = 'block';
             page.innerText = 'Loading community event...';
-            apiRequest(`/community-events/${encodeURIComponent(eui)}`).then(eventData => {
+            database.ref(`communityEvents/${eui}`).on('value', snapshot => {
+                const eventData = snapshot.val();
+                if (!eventData) {
+                    page.innerText = 'This community event could not be found.';
+                    return;
+                }
                 page.innerHTML = '';
                 page.appendChild(buildCommunityEventDetails(eventData));
-            }).catch(error => {
+            }, error => {
                 console.error('Community event load failed:', error);
-                page.innerText = error.status === 404
-                    ? 'This community event could not be found.'
-                    : SERVER_UNREACHABLE_MESSAGE;
+                page.innerText = 'Unable to load this community event. Please try again later.';
             });
         }
 
@@ -2920,15 +2759,15 @@
 
         // --- AUTO-LOGIN INITIALIZATION ---
         window.addEventListener('DOMContentLoaded', () => {
-            monitorServerRecovery();
             const urlParams = new URLSearchParams(window.location.search);
 
             const euiParam = [...urlParams.entries()].find(([key]) => key.toLowerCase() === 'eui');
             if (euiParam && euiParam[1]) {
-                pendingEuiView = euiParam[1];
+                activateEuiViewMode(euiParam[1]);
+                return;
             }
 
-            if (urlParams.has('profile') && !pendingEuiView) {
+            if (urlParams.has('profile')) {
                 activateProfileEmbedMode(urlParams.get('profile'), urlParams.get('allowselection'));
                 return;
             }
@@ -2955,8 +2794,6 @@
                 document.getElementById('username').value = savedUser;
                 document.getElementById('pin').value = savedPin;
                 handleLogin('session', savedUser, savedPin);
-            } else {
-                apiRequest('/health', { auth: false, retrySession: false }).catch(() => {});
             }
         });
 
@@ -2972,32 +2809,31 @@
             }
 
             try {
-                const result = await apiRequest('/login', {
-                    method: 'POST',
-                    auth: false,
-                    retrySession: false,
-                    body: { username: usernameInput, pin: pinInput }
-                });
-                sessionToken = result.sessionToken;
-                sessionExpiresAt = result.expiresAt;
+                const snapshot = await database.ref(`users/${usernameInput}`).once('value');
+                const userData = snapshot.val();
+
+                if (!userData || userData.pin === null || String(userData.pin) !== pinInput) {
+                    showAuthError("Invalid username or PIN");
+                    clearStoredCredentials();
+                    return;
+                }
+
+                if (userData.canEdit !== true && userData.admin !== true) {
+                    showAuthError("Access denied: account not authorized.");
+                    clearStoredCredentials();
+                    return;
+                }
+
                 currentUser = usernameInput;
                 currentPin = pinInput;
-                const userData = await apiRequest('/me');
                 calUsersDataMap[currentUser] = userData;
-                applyUserModerationState(usernameInput, userData, loginSource);
-            } catch (error) {
-                if (error.code === 'account_banned') {
-                    currentUser = usernameInput;
-                    currentPin = pinInput;
-                    showBanScreen(usernameInput, { reason: error.message });
-                } else if (error.code === 'invalid_credentials' || error.code === 'account_disabled') {
-                    showAuthError(error.message);
-                    clearStoredCredentials();
-                } else if (error.code === 'too_many_attempts') {
-                    showAuthError('Too many wrong attempts. Try again later.');
-                } else if (error.status !== 0 && error.status < 500) {
-                    showAuthError(error.message);
+                if (!calInitialized) {
+                    initCalendarModule();
                 }
+                applyUserModerationState(usernameInput, userData, loginSource);
+            } catch (err) {
+                console.error("Database auth error:", err);
+                showAuthError("Authentication error. Check connection.");
             }
         }
 
@@ -3008,7 +2844,6 @@
                 delete viewport.dataset.animating;
             }
             pendingTabName = null;
-            clearManagementData();
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === 'portal');
             });
@@ -3017,37 +2852,10 @@
             });
         }
 
-        function clearManagementData() {
-            managementAccessVerified = false;
-            const tableBody = document.getElementById("userTableBody");
-            if (tableBody) tableBody.innerHTML = "";
-            document.querySelectorAll(".mod-dropdown-menu").forEach(menu => menu.remove());
-            const calendarSelect = document.getElementById("mgmtCalUserSelect");
-            if (calendarSelect) calendarSelect.innerHTML = "";
-        }
-
-        async function handleLogout() {
+        function handleLogout() {
             if (isProfileMode) return;
-            if (sessionToken) {
-                try {
-                    await apiRequest('/logout', { method: 'POST', retrySession: false });
-                } catch (error) {
-                    console.error('Server logout failed:', error);
-                    if (error.code === 'server_unavailable') pendingLogoutToken = sessionToken;
-                }
-            }
             showLoginToast(`Successfully logged out of account: <b>${currentUser}</b>`);
             clearStoredCredentials();
-            sessionToken = '';
-            sessionExpiresAt = 0;
-            if (calendarRefreshTimer) {
-                clearInterval(calendarRefreshTimer);
-                calendarRefreshTimer = null;
-            }
-            if (usersRefreshTimer) {
-                clearInterval(usersRefreshTimer);
-                usersRefreshTimer = null;
-            }
             isAuthenticated = false;
             isAdmin = false;
             userCanEdit = true;
@@ -3096,10 +2904,6 @@
             if (calInitialized) {
                 renderFilterUserList();
                 renderCalEvents();
-                refreshCalendarData();
-                if (!calendarRefreshTimer) {
-                    calendarRefreshTimer = window.setInterval(refreshCalendarData, 15000);
-                }
                 return;
             }
             calInitialized = true;
@@ -3164,10 +2968,62 @@
                 });
             }
 
-            refreshCalendarData();
-            if (!calendarRefreshTimer) {
-                calendarRefreshTimer = window.setInterval(refreshCalendarData, 15000);
+            if (!isProfileMode) {
+                database.ref('users').on('value', (snapshot) => {
+                    calUsersDataMap = snapshot.exists() ? snapshot.val() : {};
+                    calUsersList = Object.keys(calUsersDataMap);
+                    Object.keys(calActiveUserFilters).forEach((filteredUser) => {
+                        if (!calUsersDataMap[filteredUser]) {
+                            delete calActiveUserFilters[filteredUser];
+                        }
+                    });
+                    if (currentUser) {
+                        const liveUser = calUsersDataMap[currentUser];
+                        if (liveUser) {
+                            applyUserModerationState(currentUser, liveUser, null);
+                        }
+                    }
+                    if (currentUser && calUsersDataMap[currentUser]) {
+                        userCanEdit = calUsersDataMap[currentUser].canEdit !== undefined
+                            ? (calUsersDataMap[currentUser].canEdit === true || calUsersDataMap[currentUser].canEdit === "true")
+                            : true;
+                        calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
+                        if (!userCanEdit && calIsEditMode) {
+                            setCalendarMode(false);
+                        }
+                    }
+                    renderFilterUserList();
+                    renderCalEvents();
+                });
             }
+
+            database.ref('events').on('value', (snapshot) => {
+                calEventsData = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        calEventsData.push({ id: key, ...data[key] });
+                    });
+                }
+                renderCalEvents();
+                if (isAdmin && !isProfileMode) {
+                    renderMgmtUserCalendar();
+                }
+            });
+
+            database.ref('communityEvents').on('value', snapshot => {
+                calCommunityEvents = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        calCommunityEvents.push({ eui: key, ...data[key] });
+                    });
+                }
+                renderCalEvents();
+            }, error => {
+                console.error('Community events load failed:', error);
+                if (!isProfileMode) showLoginToast('Unable to load community events.', 'negative');
+            });
 
             updateHeaderDates();
             highlightCurrentTimeSlot();
@@ -3176,51 +3032,6 @@
                 highlightCurrentTimeSlot();
                 updateCalDebugInfo();
             }, 60000);
-        }
-
-        async function refreshCalendarData() {
-            if (calendarRefreshInFlight || (!isProfileMode && !sessionToken)) return;
-            calendarRefreshInFlight = true;
-            try {
-                const endpoint = isProfileMode
-                    ? `/profile?profile=${encodeURIComponent(profileTargetUser || '')}`
-                    : '/calendar';
-                const data = await apiRequest(endpoint, { auth: !isProfileMode });
-                const previousAccount = currentUser ? calUsersDataMap[currentUser] : null;
-                calUsersDataMap = data.users || {};
-                calUsersList = Object.keys(calUsersDataMap);
-                if (!isProfileMode && currentUser) {
-                    const account = await apiRequest('/me');
-                    calUsersDataMap[currentUser] = { ...(calUsersDataMap[currentUser] || {}), ...account };
-                    userCanEdit = account.canEdit !== undefined
-                        ? (account.canEdit === true || account.canEdit === "true")
-                        : true;
-                    calModeSegmented.style.display = userCanEdit ? 'inline-flex' : 'none';
-                    if (!userCanEdit && calIsEditMode) setCalendarMode(false);
-                    const accountChanged = previousAccount && [
-                        'admin', 'canEdit', 'landingPage', 'warning', 'notice', 'ban'
-                    ].some(key => JSON.stringify(previousAccount[key]) !== JSON.stringify(account[key]));
-                    if (accountChanged) {
-                        applyUserModerationState(currentUser, account);
-                    }
-                }
-                Object.keys(calActiveUserFilters).forEach(filteredUser => {
-                    if (!calUsersDataMap[filteredUser]) delete calActiveUserFilters[filteredUser];
-                });
-                calEventsData = Object.entries(data.events || {}).map(([id, event]) => ({ id, ...event }));
-                calCommunityEvents = Object.entries(data.communityEvents || {})
-                    .map(([eui, event]) => ({ eui, ...event }));
-                renderFilterUserList();
-                renderCalEvents();
-                if (isAdmin && !isProfileMode) renderMgmtUserCalendar();
-            } catch (error) {
-                console.error('Calendar data load failed:', error);
-                if (error.code !== 'server_unavailable' && error.code !== 'session_expired') {
-                    showLoginToast('Unable to load calendar data.', 'negative');
-                }
-            } finally {
-                calendarRefreshInFlight = false;
-            }
         }
 
         function isHeatmapMode() {
@@ -3609,23 +3420,21 @@
             document.getElementById('communityEventEditor').classList.remove('active');
         }
 
-        async function deleteCommunityEvent() {
+        function deleteCommunityEvent() {
             if (!isAdmin || isProfileMode) return;
             const eventId = document.getElementById('communityEventId').value;
             if (!eventId) return;
             const title = document.getElementById('communityTitle').value.trim() || 'this community event';
             if (!confirm(`Delete "${title}"? This will remove the event and its EUI link for everyone.`)) return;
 
-            try {
-                await apiRequest(`/community-events/${encodeURIComponent(eventId)}`, { method: 'DELETE' });
+            database.ref(`communityEvents/${eventId}`).remove().then(() => {
                 closeCommunityEditor();
                 closeCommunityDetails();
                 showLoginToast('Community event deleted.');
-                await refreshCalendarData();
-            } catch (error) {
+            }).catch(error => {
                 console.error('Community event deletion failed:', error);
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to delete the community event.', 'negative');
-            }
+                showLoginToast('Unable to delete the community event.', 'negative');
+            });
         }
 
         function communityEuiUrl(eui) {
@@ -3696,7 +3505,7 @@
             showLoginToast('Community event link copied.');
         }
 
-        async function saveCommunityEvent() {
+        function saveCommunityEvent() {
             if (!isAdmin || isProfileMode) return;
             const eventId = document.getElementById('communityEventId').value;
             const start = dateFromLocalDateTimeInput(document.getElementById('communityStart').value);
@@ -3780,25 +3589,18 @@
                 updatedAtUtcIso: new Date().toISOString(),
                 updatedBy: currentUser
             };
-            try {
-                const endpoint = eventId
-                    ? `/community-events/${encodeURIComponent(eventId)}`
-                    : '/community-events';
-                const result = await apiRequest(endpoint, {
-                    method: eventId ? 'PUT' : 'POST',
-                    body: eventData
-                });
-                const eui = eventId || result.id;
+            const eventRef = eventId ? database.ref(`communityEvents/${eventId}`) : database.ref('communityEvents').push();
+            const eui = eventId || eventRef.key;
+            eventRef.set(eventData).then(() => {
                 document.getElementById('communityEventId').value = eui;
                 document.getElementById('communityEditorTitle').innerText = 'Edit Community Event';
                 document.getElementById('communityEuiLink').value = communityEuiUrl(eui);
                 document.getElementById('communityEuiEditorRow').style.display = 'flex';
                 showLoginToast('Community event saved.');
-                await refreshCalendarData();
-            } catch (error) {
+            }).catch(error => {
                 console.error('Community event save failed:', error);
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to save the community event.', 'negative');
-            }
+                showLoginToast('Unable to save the community event.', 'negative');
+            });
         }
 
         function isCommunityMinuteFree(dayIndex, date, minute, ignoredEui) {
@@ -3997,7 +3799,7 @@
         let mgmtDragStartHour = null;
         let mgmtDragEndHour = null;
 
-        async function saveCalendarEvent() {
+        function saveCalendarEvent() {
             if (isProfileMode) return;
             const id = document.getElementById("modalEventId").value;
             const day = parseInt(document.getElementById("eventDay").value);
@@ -4047,17 +3849,12 @@
                 seriesId: document.getElementById("modalSeriesId").value || (repeat !== 'none' ? 'series_' + Date.now() : null)
             };
 
-            try {
-                await apiRequest(id ? `/events/${encodeURIComponent(id)}` : '/events', {
-                    method: id ? 'PUT' : 'POST',
-                    body: eventData
-                });
-                closeCalModal();
-                await refreshCalendarData();
-            } catch (error) {
-                console.error('Calendar event save failed:', error);
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to save this calendar block.', 'negative');
+            if (id) {
+                database.ref(`events/${id}`).set(eventData);
+            } else {
+                database.ref('events').push(eventData);
             }
+            closeCalModal();
         }
 
         function promptCalDelete() {
@@ -4074,29 +3871,17 @@
             document.getElementById("deleteModal").classList.remove("active");
         }
 
-        async function confirmCalDelete(mode) {
+        function confirmCalDelete(mode) {
             if (isProfileMode) return;
             const id = document.getElementById("modalEventId").value;
             const seriesId = document.getElementById("modalSeriesId").value;
 
-            let eventIds = [];
             if (mode === 'single') {
-                eventIds = [id];
+                database.ref(`events/${id}`).remove();
             } else if (mode === 'all') {
-                eventIds = calEventsData.filter(event => event.seriesId === seriesId).map(event => event.id);
+                calEventsData.filter(e => e.seriesId === seriesId).forEach(e => database.ref(`events/${e.id}`).remove());
             } else if (mode === 'future') {
-                eventIds = calEventsData
-                    .filter(event => event.seriesId === seriesId && event.id >= id)
-                    .map(event => event.id);
-            }
-            try {
-                await Promise.all(eventIds.map(eventId =>
-                    apiRequest(`/events/${encodeURIComponent(eventId)}`, { method: 'DELETE' })
-                ));
-                await refreshCalendarData();
-            } catch (error) {
-                console.error('Calendar event deletion failed:', error);
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to delete calendar blocks.', 'negative');
+                calEventsData.filter(e => e.seriesId === seriesId && e.id >= id).forEach(e => database.ref(`events/${e.id}`).remove());
             }
             closeDeleteModal();
             closeCalModal();
@@ -4320,23 +4105,21 @@
         }
 
         // --- BLOG CONTENT ---
-        async function loadBlogContent() {
+        function loadBlogContent() {
             if (isProfileMode) return;
-            try {
-                const blog = await apiRequest('/blog');
+            blogDatabase.ref('blog').once('value').then(snapshot => {
+                const blog = snapshot.val() || {};
                 blogPresetsData = blog.presets || {};
                 document.getElementById('blog-title').innerText = blog.title || 'Welcome';
                 document.getElementById('blog-intro').innerText = blog.intro || 'No introduction has been published yet.';
                 renderBlogActivity(blog.activity);
                 renderBlogPosts(blog.posts || {});
                 prepareBlogEditor(blog);
-            } catch (error) {
-                console.error('Blog load failed:', error);
-                if (error.code !== 'server_unavailable') {
-                    document.getElementById('blog-title').innerText = 'Unable to load blog';
-                    document.getElementById('blog-intro').innerText = 'The server could not load blog content.';
-                }
-            }
+            }).catch(error => {
+                console.error('Blog database error:', error);
+                document.getElementById('blog-title').innerText = 'Unable to load blog';
+                document.getElementById('blog-intro').innerText = 'Check the blog database connection and rules.';
+            });
         }
 
         function renderBlogPosts(posts) {
@@ -4587,34 +4370,25 @@
             document.getElementById('activity-public').checked = false;
         }
 
-        async function saveActivityPreset() {
+        function saveActivityPreset() {
             const name = document.getElementById('activity-preset-name').value.trim();
             if (!name) return showLoginToast('Enter a preset name', 'negative');
-            try {
-                await apiRequest(`/blog/presets/${encodeURIComponent(name)}`, {
-                    method: 'PUT',
-                    body: getCurrentActivity()
-                });
+            blogDatabase.ref(`blog/presets/${name}`).set(getCurrentActivity()).then(() => {
                 document.getElementById('activity-preset-name').value = '';
                 showLoginToast('Activity preset saved');
-                await loadBlogContent();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to save activity preset', 'negative');
-            }
+                loadBlogContent();
+            }).catch(() => showLoginToast('Unable to save activity preset', 'negative'));
         }
 
-        async function deleteActivityPreset() {
+        function deleteActivityPreset() {
             if (!isAdmin) return;
             const name = document.getElementById('activity-preset-select').value;
             if (!name) return showLoginToast('Select a preset to delete', 'negative');
             if (!confirm(`Delete the activity preset '${name}'?`)) return;
-            try {
-                await apiRequest(`/blog/presets/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            blogDatabase.ref(`blog/presets/${name}`).remove().then(() => {
                 showLoginToast('Activity preset deleted');
-                await loadBlogContent();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to delete activity preset', 'negative');
-            }
+                loadBlogContent();
+            }).catch(() => showLoginToast('Unable to delete activity preset', 'negative'));
         }
 
         function addBlogPostEditor(post = {}, postId = `post-${Date.now()}`) {
@@ -4725,7 +4499,7 @@
             else toggleBlogEditor(true);
         }
 
-        async function saveBlogContent() {
+        function saveBlogContent() {
             if (!isAdmin || isProfileMode) return;
             const posts = {};
             document.querySelectorAll('.blog-editor-post').forEach(postEditor => {
@@ -4746,18 +4520,17 @@
                 presets: blogPresetsData,
                 posts
             };
-            try {
-                await apiRequest('/blog', { method: 'PUT', body: { blog } });
+            blogDatabase.ref('blog').set(blog).then(() => {
                 renderBlogActivity(blog.activity);
                 renderBlogPosts(blog.posts);
                 document.getElementById('blog-title').innerText = blog.title || 'Welcome';
                 document.getElementById('blog-intro').innerText = blog.intro || 'No introduction has been published yet.';
                 toggleBlogEditor(false);
                 showLoginToast('Blog updated successfully');
-            } catch (error) {
+            }).catch(error => {
                 console.error('Blog save error:', error);
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to save blog changes', 'negative');
-            }
+                showLoginToast('Unable to save blog changes', 'negative');
+            });
         }
 
         // --- RENDER HUB PROJECTS ---
@@ -4882,22 +4655,11 @@
         function enterAuthenticatedPortal(userData) {
             isAuthenticated = true;
             isAdmin = userData.admin === true || userData.admin === "true";
-            if (!isAdmin && usersRefreshTimer) {
-                clearInterval(usersRefreshTimer);
-                usersRefreshTimer = null;
-            }
             userCanEdit = userData.canEdit !== undefined ? (userData.canEdit === true || userData.canEdit === "true") : true;
             userLandingPage = userData.landingPage || "view";
 
             localStorage.setItem('flairs_hub_user', currentUser);
             localStorage.setItem('flairs_hub_pin', currentPin);
-
-            if (pendingEuiView) {
-                const eui = pendingEuiView;
-                pendingEuiView = null;
-                activateEuiViewMode(eui);
-                return;
-            }
 
             authOverlay.style.display = 'none';
             hubContainer.style.display = 'flex';
@@ -4968,39 +4730,39 @@
             }
         }
 
-        async function dismissUserWarning() {
+        function dismissUserWarning() {
             const checkbox = document.getElementById('warning-understood-checkbox');
             if (!checkbox || !checkbox.checked || !currentUser) return;
-            try {
-                await apiRequest('/account/warning', { method: 'DELETE' });
-                currentUserWarning = null;
-                hideWarningScreen();
-                const latestUser = calUsersDataMap[currentUser];
-                if (latestUser) {
-                    delete latestUser.warning;
-                    applyUserModerationState(currentUser, latestUser, 'manual');
-                }
-                showLoginToast('Warning dismissed');
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Failed to dismiss warning', 'negative');
-            }
+            database.ref(`users/${currentUser}/warning`).remove()
+                .then(() => {
+                    currentUserWarning = null;
+                    hideWarningScreen();
+                    const latestUser = calUsersDataMap[currentUser];
+                    if (latestUser) {
+                        applyUserModerationState(currentUser, latestUser, 'manual');
+                    }
+                    showLoginToast('Warning dismissed');
+                })
+                .catch(() => {
+                    showLoginToast('Failed to dismiss warning', 'negative');
+                });
         }
 
-        async function dismissUserNotice() {
+        function dismissUserNotice() {
             if (!currentUser) return;
-            try {
-                await apiRequest('/account/notice', { method: 'DELETE' });
-                currentUserNotice = null;
-                hideNoticeScreen();
-                const latestUser = calUsersDataMap[currentUser];
-                if (latestUser) {
-                    delete latestUser.notice;
-                    applyUserModerationState(currentUser, latestUser, 'manual');
-                }
-                showLoginToast('Notice dismissed');
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Failed to dismiss notice', 'negative');
-            }
+            database.ref(`users/${currentUser}/notice`).remove()
+                .then(() => {
+                    currentUserNotice = null;
+                    hideNoticeScreen();
+                    const latestUser = calUsersDataMap[currentUser];
+                    if (latestUser) {
+                        applyUserModerationState(currentUser, latestUser, 'manual');
+                    }
+                    showLoginToast('Notice dismissed');
+                })
+                .catch(() => {
+                    showLoginToast('Failed to dismiss notice', 'negative');
+                });
         }
 
         function closeModerationDropdown() {
@@ -5117,24 +4879,20 @@
                         showLoginToast('PIN must be exactly 4 digits', 'negative');
                         return;
                     }
-                    apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                        method: 'POST',
-                        body: { action: 'pin', value: newPin }
-                    }).then(() => {
-                        if (username === currentUser) {
-                            currentPin = newPin;
-                            localStorage.setItem('flairs_hub_pin', newPin);
-                        }
-                        showLoginToast(`PIN changed for <b>${username}</b>`);
-                        return listenUserManagementData();
-                    }).catch(error => {
-                        showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to change PIN for '${username}'`, 'negative');
-                    });
+                    database.ref(`users/${username}/pin`).set(newPin)
+                        .then(() => {
+                            if (username === currentUser) {
+                                currentPin = newPin;
+                                localStorage.setItem('flairs_hub_pin', newPin);
+                            }
+                            showLoginToast(`PIN changed for <b>${username}</b>`);
+                        })
+                        .catch(() => showLoginToast(`Failed to change PIN for '${username}'`, 'negative'));
                 }
             });
         }
 
-        async function warnUser(username) {
+        function warnUser(username) {
             closeModerationDropdown();
             const existing = normalizeWarningData((calUsersDataMap[username] || {}).warning);
             openModerationPromptModal({
@@ -5142,40 +4900,30 @@
                 subtitle: 'Shown instead of the Project Portal home page until acknowledged.',
                 label: 'Warning message',
                 initialValue: existing ? existing.message : '',
-                onConfirm: async (message) => {
+                onConfirm: (message) => {
                     if (!message) {
                         showLoginToast('Warning message cannot be empty', 'negative');
                         return;
                     }
-                    try {
-                        await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                            method: 'POST',
-                            body: { action: 'warning', value: message }
-                        });
-                        showLoginToast(`Warning sent to <b>${username}</b>`);
-                        await listenUserManagementData();
-                    } catch (error) {
-                        showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to warn '${username}'`, 'negative');
-                    }
+                    database.ref(`users/${username}/warning`).set({
+                        message,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Warning sent to <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to warn '${username}'`, 'negative'));
                 }
             });
         }
 
-        async function clearUserWarning(username) {
+        function clearUserWarning(username) {
             closeModerationDropdown();
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'clear_warning' }
-                });
-                showLoginToast(`Cleared warning for <b>${username}</b>`);
-                await listenUserManagementData();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to clear warning for '${username}'`, 'negative');
-            }
+            database.ref(`users/${username}/warning`).remove()
+                .then(() => showLoginToast(`Cleared warning for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to clear warning for '${username}'`, 'negative'));
         }
 
-        async function noticeUser(username) {
+        function noticeUser(username) {
             closeModerationDropdown();
             const existing = normalizeNoticeData((calUsersDataMap[username] || {}).notice);
             openModerationPromptModal({
@@ -5183,40 +4931,30 @@
                 subtitle: 'Shown on login until dismissed with the dismiss button.',
                 label: 'Notice message',
                 initialValue: existing ? existing.message : '',
-                onConfirm: async (message) => {
+                onConfirm: (message) => {
                     if (!message) {
                         showLoginToast('Notice message cannot be empty', 'negative');
                         return;
                     }
-                    try {
-                        await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                            method: 'POST',
-                            body: { action: 'notice', value: message }
-                        });
-                        showLoginToast(`Notice sent to <b>${username}</b>`);
-                        await listenUserManagementData();
-                    } catch (error) {
-                        showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to send notice to '${username}'`, 'negative');
-                    }
+                    database.ref(`users/${username}/notice`).set({
+                        message,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Notice sent to <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to send notice to '${username}'`, 'negative'));
                 }
             });
         }
 
-        async function clearUserNotice(username) {
+        function clearUserNotice(username) {
             closeModerationDropdown();
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'clear_notice' }
-                });
-                showLoginToast(`Cleared notice for <b>${username}</b>`);
-                await listenUserManagementData();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to clear notice for '${username}'`, 'negative');
-            }
+            database.ref(`users/${username}/notice`).remove()
+                .then(() => showLoginToast(`Cleared notice for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to clear notice for '${username}'`, 'negative'));
         }
 
-        async function banUser(username) {
+        function banUser(username) {
             closeModerationDropdown();
             const existing = normalizeBanData((calUsersDataMap[username] || {}).ban);
             openModerationPromptModal({
@@ -5224,56 +4962,41 @@
                 subtitle: 'Blocks access and shows the ban reason screen on login.',
                 label: 'Ban reason',
                 initialValue: existing ? existing.reason : '',
-                onConfirm: async (reason) => {
+                onConfirm: (reason) => {
                     if (!reason) {
                         showLoginToast('Ban reason cannot be empty', 'negative');
                         return;
                     }
-                    try {
-                        await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                            method: 'POST',
-                            body: { action: 'ban', value: reason }
-                        });
-                        showLoginToast(`Banned <b>${username}</b>`);
-                        await listenUserManagementData();
-                    } catch (error) {
-                        showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to ban '${username}'`, 'negative');
-                    }
+                    database.ref(`users/${username}/ban`).set({
+                        reason,
+                        active: true,
+                        updatedAt: new Date().toISOString()
+                    })
+                        .then(() => showLoginToast(`Banned <b>${username}</b>`))
+                        .catch(() => showLoginToast(`Failed to ban '${username}'`, 'negative'));
                 }
             });
         }
 
-        async function unbanUser(username) {
+        function unbanUser(username) {
             closeModerationDropdown();
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'unban' }
-                });
-                showLoginToast(`Unbanned <b>${username}</b>`);
-                await listenUserManagementData();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to unban '${username}'`, 'negative');
-            }
+            database.ref(`users/${username}/ban`).remove()
+                .then(() => showLoginToast(`Unbanned <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to unban '${username}'`, 'negative'));
         }
 
-        async function deleteUserCalendarData(username) {
+        function deleteUserCalendarData(username) {
             closeModerationDropdown();
             if (!confirm(`Delete all calendar events for '${username}' while keeping their account?`)) return;
-            if (!calEventsData.some(event => event.user === username)) {
+            const userEvents = calEventsData.filter(ev => ev.user === username);
+            if (!userEvents.length) {
                 showLoginToast(`No calendar events found for '${username}'`);
                 return;
             }
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'delete_calendar' }
-                });
-                showLoginToast(`Deleted all calendar data for <b>${username}</b>`);
-                await refreshCalendarData();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to delete calendar data for '${username}'`, 'negative');
-            }
+            const removals = userEvents.map(ev => database.ref(`events/${ev.id}`).remove());
+            Promise.all(removals)
+                .then(() => showLoginToast(`Deleted all calendar data for <b>${username}</b>`))
+                .catch(() => showLoginToast(`Failed to delete calendar data for '${username}'`, 'negative'));
         }
 
         
@@ -5551,12 +5274,18 @@
             exportButton.disabled = true;
             importButton.disabled = true;
             try {
-                const result = await apiRequest('/backup');
+                const [portalSnapshot, blogSnapshot] = await Promise.all([
+                    database.ref('/').once('value'),
+                    blogDatabase.ref('/').once('value')
+                ]);
                 const backup = {
                     format: 'flairs-hub-backup',
                     version: 1,
                     exportedAt: new Date().toISOString(),
-                    databases: result.databases
+                    databases: {
+                        portal: portalSnapshot.val(),
+                        blog: blogSnapshot.val()
+                    }
                 };
                 const backupBlob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
                 const downloadUrl = URL.createObjectURL(backupBlob);
@@ -5618,13 +5347,10 @@
             exportButton.disabled = true;
             importButton.disabled = true;
             try {
-                await apiRequest('/backup', {
-                    method: 'PUT',
-                    body: {
-                        portal: backup.databases.portal,
-                        blog: backup.databases.blog
-                    }
-                });
+                await Promise.all([
+                    database.ref('/').set(backup.databases.portal),
+                    blogDatabase.ref('/').set(backup.databases.blog)
+                ]);
                 showLoginToast('Backup imported successfully');
             } catch (error) {
                 console.error('Failed to import database backup', error);
@@ -5647,111 +5373,92 @@
             return `https://flairdiva.github.io/MyProjects/Goto/${encodeURIComponent(cleanSubpage)}`;
         }
 
-        async function listenUserManagementData() {
-            if (usersRefreshInFlight || !isAdmin || !sessionToken) return;
-            usersRefreshInFlight = true;
-            try {
-                const usersMap = await apiRequest('/users');
-                if (!isAdmin || !sessionToken) return;
-                managementAccessVerified = true;
+        function listenUserManagementData() {
+            database.ref('users').on('value', (snapshot) => {
                 const tableBody = document.getElementById("userTableBody");
-                document.querySelectorAll(".mod-dropdown-menu").forEach(menu => menu.remove());
+                document.querySelectorAll(".mod-dropdown-menu").forEach(m => m.remove());
                 tableBody.innerHTML = "";
-                syncMgmtCalendarUsers(usersMap);
-                Object.keys(usersMap).forEach(u => {
-                    const userObj = usersMap[u];
-                    const isUserAdmin = userObj.admin === true || userObj.admin === "true";
-                    const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
-                    const landingVal = userObj.landingPage || "view";
-                    const safePin = String(userObj.pin ?? "");
-                    const initialUrl = buildPortalLoginUrl(u, safePin);
-                    const noticeInfo = normalizeNoticeData(userObj.notice);
-                    const warnInfo = normalizeWarningData(userObj.warning);
-                    const banInfo = normalizeBanData(userObj.ban);
+                if (snapshot.exists()) {
+                    const usersMap = snapshot.val();
+                    syncMgmtCalendarUsers(usersMap);
+                    Object.keys(usersMap).forEach(u => {
+                        const userObj = usersMap[u];
+                        const isUserAdmin = userObj.admin === true || userObj.admin === "true";
+                        const isUserEditable = userObj.canEdit !== undefined ? (userObj.canEdit === true || userObj.canEdit === "true") : true;
+                        const landingVal = userObj.landingPage || "view";
+                        const safePin = String(userObj.pin ?? "");
+                        const initialUrl = buildPortalLoginUrl(u, safePin);
+                        const noticeInfo = normalizeNoticeData(userObj.notice);
+                        const warnInfo = normalizeWarningData(userObj.warning);
+                        const banInfo = normalizeBanData(userObj.ban);
 
-                    let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
-                    GOTO_SUBPAGES.forEach(sub => {
-                        gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
-                    });
+                        let gotoOptionsHtml = `<option value="">-- Main Portal --</option>`;
+                        GOTO_SUBPAGES.forEach(sub => {
+                            gotoOptionsHtml += `<option value="${sub}">${sub}</option>`;
+                        });
 
-                    const statusBadges = [
-                        noticeInfo ? `<span class="mod-status-pill noticed" title="${noticeInfo.message.replace(/"/g, '&quot;')}">Noticed</span>` : '',
-                        warnInfo ? `<span class="mod-status-pill warned" title="${warnInfo.message.replace(/"/g, '&quot;')}">Warned</span>` : '',
-                        banInfo ? `<span class="mod-status-pill banned" title="${banInfo.reason.replace(/"/g, '&quot;')}">Banned</span>` : ''
-                    ].join('');
+                        const statusBadges = [
+                            noticeInfo ? `<span class="mod-status-pill noticed" title="${noticeInfo.message.replace(/"/g, '&quot;')}">Noticed</span>` : '',
+                            warnInfo ? `<span class="mod-status-pill warned" title="${warnInfo.message.replace(/"/g, '&quot;')}">Warned</span>` : '',
+                            banInfo ? `<span class="mod-status-pill banned" title="${banInfo.reason.replace(/"/g, '&quot;')}">Banned</span>` : ''
+                        ].join('');
 
-                    const row = document.createElement("tr");
-                    row.innerHTML = `
-                        <td><b>${u}</b>${statusBadges}</td>
-                        <td><span class="user-pin" tabindex="0" aria-label="PIN hidden; hover or focus to reveal">${safePin}</span></td>
-                        <td>${isUserAdmin ? 'Admin' : 'User'}</td>
-                        <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
-                        <td>
-                            <select onchange="updateUserLandingPage('${u}', this.value)">
-                                <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
-                                <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
-                                <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${safePin}', this.value)">
-                                ${gotoOptionsHtml}
-                            </select>
-                        </td>
-                        <td>
-                            <div class="link-input-group">
-                                <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
-                                <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="mod-dropdown">
-                                <button type="button" class="mod-action-btn" onclick="toggleModerationDropdown(event, '${u}')">Moderation actions ▾</button>
-                                <div class="mod-dropdown-menu" id="mod-menu-${u}">
-                                    <button type="button" class="mod-menu-item" onclick="noticeUser('${u}')">📩 Send Notice</button>
-                                    ${noticeInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserNotice('${u}')">✅ Clear Notice</button>` : ''}
-                                    <button type="button" class="mod-menu-item" onclick="warnUser('${u}')">⚠️ Warn User</button>
-                                    ${warnInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserWarning('${u}')">✅ Clear Warning</button>` : ''}
-                                    <button type="button" class="mod-menu-item" onclick="changeUserPin('${u}')">🔑 Change PIN</button>
-                                    ${banInfo
-                                        ? `<button type="button" class="mod-menu-item" onclick="unbanUser('${u}')">🔓 Unban User</button>`
-                                        : `<button type="button" class="mod-menu-item danger" onclick="banUser('${u}')">🔨 Ban User</button>`}
-                                    <button type="button" class="mod-menu-item" onclick="inspectUserCalendarInMgmt('${u}')">📅 View / Edit Calendar</button>
-                                    <button type="button" class="mod-menu-item danger" onclick="deleteUserCalendarData('${u}')">🗑️ Delete All Data</button>
-                                    <button type="button" class="mod-menu-item danger" onclick="deleteUser('${u}')">❌ Delete Account</button>
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td><b>${u}</b>${statusBadges}</td>
+                            <td><span class="user-pin" tabindex="0" aria-label="PIN hidden; hover or focus to reveal">${safePin}</span></td>
+                            <td>${isUserAdmin ? 'Admin' : 'User'}</td>
+                            <td><input type="checkbox" ${isUserEditable ? 'checked' : ''} onchange="toggleUserCanEdit('${u}', this.checked)"></td>
+                            <td>
+                                <select onchange="updateUserLandingPage('${u}', this.value)">
+                                    <option value="view" ${landingVal === 'view' ? 'selected' : ''}>View page</option>
+                                    <option value="edit" ${landingVal === 'edit' ? 'selected' : ''} ${!isUserEditable ? 'disabled' : ''}>Edit page</option>
+                                    <option value="users" ${landingVal === 'users' ? 'selected' : ''} ${!isUserAdmin ? 'disabled' : ''}>User management</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select id="goto-select-${u}" onchange="updateUserGeneratedLink('${u}', '${safePin}', this.value)">
+                                    ${gotoOptionsHtml}
+                                </select>
+                            </td>
+                            <td>
+                                <div class="link-input-group">
+                                    <input type="text" readonly value="${initialUrl}" id="link-${u}" onclick="this.select()">
+                                    <button class="btn" onclick="copyUserLink('${u}')">Copy</button>
                                 </div>
-                            </div>
-                        </td>
-                    `;
-                    tableBody.appendChild(row);
-                });
-                if (!usersRefreshTimer) {
-                    usersRefreshTimer = window.setInterval(listenUserManagementData, 30000);
+                            </td>
+                            <td>
+                                <div class="mod-dropdown">
+                                    <button type="button" class="mod-action-btn" onclick="toggleModerationDropdown(event, '${u}')">Moderation actions ▾</button>
+                                    <div class="mod-dropdown-menu" id="mod-menu-${u}">
+                                        <button type="button" class="mod-menu-item" onclick="noticeUser('${u}')">📩 Send Notice</button>
+                                        ${noticeInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserNotice('${u}')">✅ Clear Notice</button>` : ''}
+                                        <button type="button" class="mod-menu-item" onclick="warnUser('${u}')">⚠️ Warn User</button>
+                                        ${warnInfo ? `<button type="button" class="mod-menu-item" onclick="clearUserWarning('${u}')">✅ Clear Warning</button>` : ''}
+                                        <button type="button" class="mod-menu-item" onclick="changeUserPin('${u}')">🔑 Change PIN</button>
+                                        ${banInfo
+                                            ? `<button type="button" class="mod-menu-item" onclick="unbanUser('${u}')">🔓 Unban User</button>`
+                                            : `<button type="button" class="mod-menu-item danger" onclick="banUser('${u}')">🔨 Ban User</button>`}
+                                        <button type="button" class="mod-menu-item" onclick="inspectUserCalendarInMgmt('${u}')">📅 View / Edit Calendar</button>
+                                        <button type="button" class="mod-menu-item danger" onclick="deleteUserCalendarData('${u}')">🗑️ Delete All Data</button>
+                                        <button type="button" class="mod-menu-item danger" onclick="deleteUser('${u}')">❌ Delete Account</button>
+                                    </div>
+                                </div>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
                 }
-            } catch (error) {
-                managementAccessVerified = false;
-                console.error('Account management data load failed:', error);
-                if (error.code !== 'server_unavailable') {
-                    showLoginToast('Unable to load account management data.', 'negative');
-                }
-            } finally {
-                usersRefreshInFlight = false;
-            }
+            });
         }
 
-        async function updateUserLandingPage(username, newLanding) {
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'landing_page', value: newLanding }
-                });
+        function updateUserLandingPage(username, newLanding) {
+            database.ref(`users/${username}/landingPage`).set(newLanding).then(() => {
                 if (username === currentUser) {
                     userLandingPage = newLanding;
                     if (userCanEdit) setCalendarMode(newLanding === "edit");
                 }
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to update the landing page.', 'negative');
-            }
+            });
         }
 
         function updateUserGeneratedLink(username, pin, selectedSubpage) {
@@ -5779,33 +5486,21 @@
             }
         }
 
-        async function toggleUserCanEdit(username, canEditState) {
-            try {
-                await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                    method: 'POST',
-                    body: { action: 'can_edit', value: canEditState }
-                });
-                await listenUserManagementData();
-                await refreshCalendarData();
-            } catch (error) {
-                showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : 'Unable to update calendar permissions.', 'negative');
-            }
+        function toggleUserCanEdit(username, canEditState) {
+            database.ref(`users/${username}/canEdit`).set(canEditState);
         }
 
-        async function deleteUser(username) {
+        function deleteUser(username) {
             closeModerationDropdown();
             if (confirm(`Are you sure you want to delete the account '${username}' and all of its calendar events?`)) {
-                try {
-                    await apiRequest(`/users/${encodeURIComponent(username)}/actions`, {
-                        method: 'POST',
-                        body: { action: 'delete_account' }
-                    });
-                    showLoginToast(`Deleted account '${username}' and its events`);
-                    await listenUserManagementData();
-                    await refreshCalendarData();
-                } catch (error) {
-                    showLoginToast(error.code === 'server_unavailable' ? SERVER_UNREACHABLE_MESSAGE : `Failed to delete all data for '${username}'`, 'negative');
-                }
+                const removals = [database.ref(`users/${username}`).remove()];
+                calEventsData
+                    .filter((ev) => ev.user === username)
+                    .forEach((ev) => removals.push(database.ref(`events/${ev.id}`).remove()));
+
+                Promise.all(removals)
+                    .then(() => showLoginToast(`Deleted account '${username}' and its events`))
+                    .catch(() => showLoginToast(`Failed to delete all data for '${username}'`, 'negative'));
             }
         }
 
@@ -5819,7 +5514,7 @@
             if (landingSelect.value === "users" && !isAdminChecked) landingSelect.value = "view";
         }
 
-        async function createNewUser() {
+        function createNewUser() {
             const newName = document.getElementById("newUsername").value.trim().toLowerCase();
             const newPin = document.getElementById("newPin").value.trim();
             const newCanEdit = document.getElementById("newCanEdit").checked;
@@ -5830,17 +5525,12 @@
                 status.innerText = "Please provide username & 4-digit PIN";
                 return;
             }
-            try {
-                await apiRequest('/users', {
-                    method: 'POST',
-                    body: {
-                        username: newName,
-                        pin: String(newPin),
-                        canEdit: newCanEdit,
-                        admin: newIsAdmin,
-                        landingPage: newLanding
-                    }
-                });
+            database.ref(`users/${newName}`).set({
+                pin: String(newPin),
+                canEdit: newCanEdit,
+                admin: newIsAdmin,
+                landingPage: newLanding
+            }).then(() => {
                 status.innerText = `User '${newName}' created successfully!`;
                 document.getElementById("newUsername").value = "";
                 document.getElementById("newPin").value = "";
@@ -5848,13 +5538,7 @@
                 document.getElementById("newIsAdmin").checked = false;
                 document.getElementById("newLandingPage").value = "view";
                 updateNewUserLandingOptions();
-                await listenUserManagementData();
-                await refreshCalendarData();
-            } catch (error) {
-                status.innerText = error.code === 'server_unavailable'
-                    ? SERVER_UNREACHABLE_MESSAGE
-                    : error.message || 'Unable to create the account.';
-            }
+            });
         }
     </script>
 
