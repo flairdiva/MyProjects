@@ -2878,7 +2878,7 @@
             const page = document.getElementById('euiEventPage');
             page.style.display = 'block';
             page.innerText = 'Loading community event...';
-            apiRequest(`/community-events/${encodeURIComponent(eui)}`).then(eventData => {
+            apiRequest(`/community-events/${encodeURIComponent(eui)}`, { auth: false }).then(eventData => {
                 page.innerHTML = '';
                 page.appendChild(buildCommunityEventDetails(eventData));
             }).catch(error => {
@@ -2927,6 +2927,8 @@
             const euiParam = [...urlParams.entries()].find(([key]) => key.toLowerCase() === 'eui');
             if (euiParam && euiParam[1]) {
                 pendingEuiView = euiParam[1];
+                activateEuiViewMode(pendingEuiView);
+                return;
             }
 
             if (urlParams.has('profile') && !pendingEuiView) {
